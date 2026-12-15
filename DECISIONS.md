@@ -93,3 +93,37 @@ first measurement; it may still help as a second opinion on edges.
   AsCast others 3.3-4.0 pp; Q980_0h_WC 12.1-27.0 pp, always too high; Q980_9h_AC 5.7-20.6 pp, always too high.
 - By eye, the likely reasons (to be tested): in Q980 the grainy matrix has many dark specks that get counted as carbide;
   in AsCast_Detail_Nital the thin black outlines are the darkest thing, so Otsu splits "black outline vs everything else".
+
+## 2026-12-15: Darkness + smoothness measurement (Alexander chose "smoothness as a 2nd clue")
+
+**Step 1, does the clue hold?** For each pixel: "roughness" = how much brightness wiggles in a 15-pixel patch
+(middle-sized detail only). Score = how often a random carbide pixel is smoother than a random matrix pixel
+(1.00 always, 0.50 coin flip), ignoring pixels within 20 px of a carbide edge.
+- Slow BSE (10 µs): carbide is smoother in all 12 regions (0.57-1.00; most Q980 regions 0.97-1.00).
+- Fast BSE: works in 8 regions, points the wrong way in 4 (0.20-0.38): AsCast_Detail_Nital, AsCast_Overview_Nital,
+  Q980_9h_AC_Detail_Nital, Q980_9h_AC_Overview_Nital. All 4 are Nital-etched (maybe a coincidence). Likely the fast-scan noise hides the texture.
+
+**Step 2, the method** (`src/reliable_sem/dark_smooth.py`): turn darkness (after a blur) and smoothness into
+ranks within each image (so the overall gray level no longer matters), mix them with a weight, and split with Otsu.
+Two settings (blur, weight) are picked on the 2 training specimens only.
+Comparison method "darkness": blur + Otsu, blur picked on training specimens.
+
+**Step 3, fair held-out result** (`python scripts/run_dark_smooth.py`; MAE in pp, averaged per specimen then over 3):
+
+| Method | Fast BSE | Slow BSE |
+|---|---:|---:|
+| Training-mean guess (bar to beat) | 14.26 | 14.26 |
+| Starter fitted threshold | 20.06 | 20.97* |
+| Starter Otsu | 15.67 | 14.41* |
+| Darkness (blur + Otsu) | 9.95 | 9.42 |
+| **Darkness + smoothness** | 11.37 | **4.52** |
+
+*starter "always high" numbers from docs/baseline-results.md.
+
+- On **slow BSE**, darkness + smoothness is off by 4.52 pp on average, about a third of the bar to beat.
+  Per held-out specimen: AsCast 5.05, Q980_0h_WC 5.31, Q980_9h_AC 3.21. Largest single misses: Q980_0h_WC_Overview_Nital 13.0, AsCast_Detail_Vilella 10.6.
+- On **fast BSE**, smoothness *hurts* (11.37 vs 9.95), matching step 1. Darkness alone is the better first guess there.
+- Honest caveat: the 2 settings are picked fairly, but I designed the method (rank idea, roughness patch size)
+  after looking at step-1 numbers from all 12 regions. With only 3 specimens, some optimism is possible.
+- Slow BSE costs more (10 µs vs 0.3-0.5 µs per pixel). This points to a natural trust rule:
+  measure fast BSE with darkness; when unsure, request slow BSE and measure with darkness + smoothness.
