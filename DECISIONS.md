@@ -84,3 +84,12 @@ first measurement; it may still help as a second opinion on edges.
   se_low/se_high, Q980_9h_AC_Overview_Nital se_high). We have not checked what causes them.
 - Round dark spots in BSE (bright in SE) appear in several regions; the mask does not count them as carbide.
 - Low-dwell images are visibly noisier, especially SE low.
+
+## 2026-12-15: BSE first, and what starter Otsu gets wrong
+
+- Alexander looked at all 12 regions: **BSE is almost always clearer than SE.** Decision: measure on BSE; SE is only a second opinion.
+- The starter's Otsu mode already picks a cut-off per image. On fast BSE it scores 15.67 pp, still worse than the 14.26 pp training-mean guess.
+  Per region (prediction / reference / error, %): AsCast_Detail_Nital 11.0 / 62.0 / 51.1 is the one huge miss;
+  AsCast others 3.3-4.0 pp; Q980_0h_WC 12.1-27.0 pp, always too high; Q980_9h_AC 5.7-20.6 pp, always too high.
+- By eye, the likely reasons (to be tested): in Q980 the grainy matrix has many dark specks that get counted as carbide;
+  in AsCast_Detail_Nital the thin black outlines are the darkest thing, so Otsu splits "black outline vs everything else".
