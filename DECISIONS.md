@@ -131,3 +131,16 @@ Comparison method "darkness": blur + Otsu, blur picked on training specimens.
   after looking at step-1 numbers from all 12 regions. With only 3 specimens, some optimism is possible.
 - Slow BSE costs more (10 µs vs 0.3-0.5 µs per pixel). This points to a natural trust rule:
   measure fast BSE with darkness; when unsure, request slow BSE and measure with darkness + smoothness.
+
+## 2026-12-15: Do the masks line up with the images?
+
+Someone looking at `results/views/AsCast_Detail_Nital.png` thought the mask panel looked shifted against the photos.
+That would matter a lot (it is our worst region). Check: draw the mask's outline on top of the slow BSE photo
+(one-off picture, no code added to the repo) for AsCast_Detail_Nital, AsCast_Detail_Vilella, Q980_0h_WC_Detail_Nital
+and Q980_9h_AC_Overview_Nital.
+- The downloader crops image and mask with exactly the same window, and checks that all 4 masks of a region are identical.
+  It does **not** check that the mask matches what is visible in the photo.
+- By eye: in the first three the outline follows the carbide edges closely. **AsCast_Detail_Nital looks aligned**;
+  the earlier impression probably came from the side-by-side colors, not a real shift.
+- Q980_9h_AC_Overview_Nital is looser: most outlines fit, but a few small outlined areas do not sit exactly on a visible dark patch.
+  Could be annotation detail or a small shift; not decided. Worth checking all 12 regions with the outline view before trusting single-region numbers.
