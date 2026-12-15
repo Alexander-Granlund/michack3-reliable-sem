@@ -96,6 +96,10 @@ first measurement; it may still help as a second opinion on edges.
 
 ## 2026-12-15: Darkness + smoothness measurement (Alexander chose "smoothness as a 2nd clue")
 
+> **Exploratory result, code removed (Dec 15, 17:43).** Alexander asked to remove this code so we can rebuild it
+> together one small step at a time, understanding each step. The numbers below are what the removed version gave;
+> treat them as a preview to check against when we rebuild, not as our final result.
+
 **Step 1, does the clue hold?** For each pixel: "roughness" = how much brightness wiggles in a 15-pixel patch
 (middle-sized detail only). Score = how often a random carbide pixel is smoother than a random matrix pixel
 (1.00 always, 0.50 coin flip), ignoring pixels within 20 px of a carbide edge.
@@ -103,12 +107,12 @@ first measurement; it may still help as a second opinion on edges.
 - Fast BSE: works in 8 regions, points the wrong way in 4 (0.20-0.38): AsCast_Detail_Nital, AsCast_Overview_Nital,
   Q980_9h_AC_Detail_Nital, Q980_9h_AC_Overview_Nital. All 4 are Nital-etched (maybe a coincidence). Likely the fast-scan noise hides the texture.
 
-**Step 2, the method** (`src/reliable_sem/dark_smooth.py`): turn darkness (after a blur) and smoothness into
+**Step 2, the method** (removed file `dark_smooth.py`): turn darkness (after a blur) and smoothness into
 ranks within each image (so the overall gray level no longer matters), mix them with a weight, and split with Otsu.
 Two settings (blur, weight) are picked on the 2 training specimens only.
 Comparison method "darkness": blur + Otsu, blur picked on training specimens.
 
-**Step 3, fair held-out result** (`python scripts/run_dark_smooth.py`; MAE in pp, averaged per specimen then over 3):
+**Step 3, fair held-out result** (removed script `run_dark_smooth.py`; MAE in pp, averaged per specimen then over 3):
 
 | Method | Fast BSE | Slow BSE |
 |---|---:|---:|
