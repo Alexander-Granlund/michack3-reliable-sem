@@ -45,3 +45,11 @@ every image-based method in the starter.
 - Simple methods before machine learning; an easier problem done well beats an unfinished ambitious one.
 
 **Data credit**: Bachmann, Stiefel, Müller and Mücklich, HCCI dataset, Zenodo, DOI 10.5281/zenodo.21931379 (CC BY 4.0).
+
+## 2026-12-15: Team split
+
+Three workers, each owning its own files (details in [TEAM.md](TEAM.md)):
+1. Alexander + Claude Code: measurement code and trust rule (`src/`, `scripts/`, `tests/`).
+2. Teammate + Claude Code (sponsor API credits): plots, figures, results table, all-regions check (`figures/`, `scripts/plots_*.py`).
+3. Teammate + Gemini: physics research, image observations, summary, video script (`notes/`, `report/`).
+Why: each tool does what it is best at, API credits go only to coding, and nobody edits the same files.

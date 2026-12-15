@@ -13,12 +13,18 @@ The full task is in [README.md](README.md) and [docs/challenge.md](docs/challeng
 
 ## Who does what
 
-| Person | Works on | Folders |
-|---|---|---|
-| Alexander | The measurement code and the trust rule (accept / another photo / abstain) | `src/`, `scripts/`, `tests/` |
-| Teammate | Understanding and presenting: look through all 12 regions and write down what you see (where carbides are bright or dark, which images are noisy, odd spots); short notes on the physics (SE vs BSE, dwell time, etching); the plots and figures; the 1–2 page summary; the video plan | `notes/`, `figures/`, `report/` |
+We work as three "workers". Each one owns its own files, so nobody edits the same file and we avoid merge conflicts.
 
-Keeping to your own folders means you almost never edit the same file, so no merge conflicts.
+| Worker | Works on | Owns these files |
+|---|---|---|
+| **1. Alexander + Claude Code** | The core: the measurement (how we compute the carbide %) and the trust rule (accept / ask for another photo / abstain) | `src/`, `scripts/` (except `plots_*.py`), `tests/` |
+| **2. Teammate + Claude Code (API credits)** | Support code: scripts that make plots and figures, a results table, and a check that runs the method on all 12 regions | `figures/`, `scripts/plots_*.py` |
+| **3. Teammate + Gemini** | Research and words: physics notes from the dataset paper and SEM sources (SE vs BSE, dwell time, etching), written observations of all 12 regions (where carbides are bright or dark, which images are noisy, odd spots), the 1–2 page summary, and the video script | `notes/`, `report/` |
+
+Worker 2 *uses* the code in `src/` but does not change it. If something there needs changing, ask Alexander.
+Only code work spends API credits; reading and writing go to Gemini.
+`DECISIONS.md` is shared by everyone (add notes at the bottom, never rewrite others' entries).
+
 We sync twice a day: Wednesday at lunch and Wednesday evening.
 
 ## Rules
