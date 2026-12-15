@@ -37,6 +37,16 @@ We sync twice a day: Wednesday at lunch and Wednesday evening.
 - **Never put API keys, passwords or the dataset in the repo.** (`data/raw/`, `data/processed/` and `results/` are already ignored by git.)
 - Credit any outside code or text you use, and always cite the dataset (see the bottom of README.md).
 
+## How we write code (for people and AI assistants)
+
+We are first-year CS students with no machine-learning experience.
+- Keep it simple and easy to read. Plain loops and clear steps, not clever one-liners.
+- Clear variable and function names; short functions.
+- A short comment above each part saying what it does and why.
+- After writing code, explain each part in plain language.
+- If a simpler approach is almost as good, use it and say what we give up.
+- Don't invent numbers or facts. If unsure, say so.
+
 ## Set up and run the baseline (Windows PowerShell)
 
 You need Python 3.10 or newer and Git.
