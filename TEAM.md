@@ -9,6 +9,8 @@ Read this first if you are joining the project, or if you are an AI assistant
 2. Our method must also say how much it trusts each measurement: **accept** it, **ask for another photo** of the same spot, or **abstain**.
 3. Hackathon challenge 3.19 "Know when to stop", MicHack3. Finish Thursday Dec 17 evening (deadline Fri Dec 18, 05:59 Swedish time): open code, a 1–2 page summary and a 2-minute video.
 
+**Our day-by-day plan is in [PLAN.md](PLAN.md).**
+
 The full task is in [README.md](README.md) and [docs/challenge.md](docs/challenge.md).
 
 ## Who does what
