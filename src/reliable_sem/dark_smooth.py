@@ -1,124 +1,157 @@
-"""Carbide = dark AND smooth.
+"""Measure carbide with two clues: carbide is DARK and SMOOTH.
 
-Plain-language idea
--------------------
-In BSE images carbides are darker than the metal around them, and they look
-smooth while the metal looks grainy. We turn each image into two maps:
+The big idea, in plain words
+----------------------------
+In BSE photos, carbide grains are darker than the metal around them, and they
+look smooth while the metal looks grainy. So for every pixel we ask two
+questions:
 
-* darkness:   how dark each pixel is after a light blur (blur removes noise)
-* smoothness: how little the brightness wiggles in a small patch
+1. How dark is it?            -> the "darkness map"
+2. How smooth is the area?    -> the "smoothness map"
 
-Both maps are converted to *ranks within the image* (0 = lowest pixel in this
-image, 1 = highest). Ranks do not care whether the whole image is lighter or
-darker than another one, which is exactly what broke the starter's fixed
-cut-off. We mix the two maps with a weight and split the mix into two groups
-with Otsu, so the final cut-off is also chosen per image.
+Why "ranks"? Some photos are lighter overall than others. That is what broke
+the starter code: it learned one fixed gray value. So we do not use the raw
+gray values. Instead we give every pixel a rank inside its own photo:
+0 = the darkest/lowest pixel in this photo, 1 = the highest. Ranks do not
+change if a whole photo is a bit lighter or darker.
 
-Only two settings are learned: the blur amount and the mixing weight. They are
-picked on the training specimens only (see ``fit``), never on the test one.
+Then we mix the two maps into one score and let Otsu (a classic method) pick
+the best split into "carbide" and "not carbide" for this photo.
+
+Words used below
+----------------
+- image : a 2D grid of numbers, one number per pixel (its brightness)
+- mask  : a 2D grid of True/False, True = "this pixel is carbide"
+- blur  : averaging each pixel with its neighbours, which removes noise.
+          A bigger blur number means a stronger blur.
+- weight: how much we trust darkness versus smoothness (0.75 = 75% darkness).
 """
 
-from __future__ import annotations
-
-import itertools
-
 import numpy as np
-from scipy import ndimage as ndi
+from scipy import ndimage
 
 from .core import normalize, otsu
 
-BLURS = (1.0, 2.0, 4.0, 8.0)
-# Weight on darkness; the rest goes to smoothness. 1.0 and 0.0 are left out on
-# purpose: a single rank map is perfectly flat (every value equally common), so
-# Otsu has nothing to split. Use DarknessOnlyModel for a darkness-only measurement.
-WEIGHTS = (0.75, 0.5, 0.25)
+# The blur strengths and mixing weights we are allowed to try.
+# The best ones are picked using only the training samples.
+BLUR_CHOICES = [1.0, 2.0, 4.0, 8.0]
+WEIGHT_CHOICES = [0.75, 0.5, 0.25]
+# Note: weights 1.0 and 0.0 are left out on purpose. A single rank map has
+# every value equally common, so Otsu has nothing to split. For "darkness
+# only" we use measure_darkness_only() below instead.
 
 
-def to_rank(values):
-    """Rank of every pixel inside its own image, scaled to 0..1."""
+# ---------------------------------------------------------------------------
+# Small building blocks
+# ---------------------------------------------------------------------------
+
+
+def blur(image, strength):
+    """Blur the image. Removes pixel noise; bigger strength = more blur."""
+    return ndimage.gaussian_filter(image, strength)
+
+
+def rank_within_image(values):
+    """Replace every pixel by its rank in this image, from 0 (lowest) to 1 (highest)."""
     flat = values.ravel()
-    order = np.argsort(flat, kind="stable")
-    rank = np.empty(flat.size, dtype=np.float32)
-    rank[order] = np.linspace(0.0, 1.0, flat.size, dtype=np.float32)
-    return rank.reshape(values.shape)
+    order = np.argsort(flat, kind="stable")  # positions sorted from low to high
+    ranks = np.empty(flat.size, dtype=np.float32)
+    ranks[order] = np.linspace(0.0, 1.0, flat.size, dtype=np.float32)
+    return ranks.reshape(values.shape)
 
 
-def roughness(image, fine=1.0, coarse=4.0, window=15):
-    """How much brightness wiggles around each pixel (bigger = grainier).
+def roughness_map(image):
+    """How grainy the area around each pixel is (bigger = grainier).
 
-    We keep only middle-sized detail (fine blur minus coarse blur), square it,
-    average it over a small window and take the square root.
+    1. Keep only middle-sized detail: a light blur minus a stronger blur.
+       Flat areas give about 0, grainy areas give big ups and downs.
+    2. Square it (so ups and downs both count as positive).
+    3. Average over a 15 x 15 pixel window.
+    4. Take the square root to get back to brightness units.
     """
-    detail = ndi.gaussian_filter(image, fine) - ndi.gaussian_filter(image, coarse)
-    return np.sqrt(np.clip(ndi.uniform_filter(detail**2, window), 0, None))
+    detail = blur(image, 1.0) - blur(image, 4.0)
+    average_wiggle = ndimage.uniform_filter(detail**2, size=15)
+    average_wiggle = np.clip(average_wiggle, 0, None)  # tiny negative rounding errors -> 0
+    return np.sqrt(average_wiggle)
 
 
-def maps(image):
-    """Return (darkness rank for each blur, smoothness rank). Computed once per image."""
-    a = normalize(image).astype(np.float32)
-    dark = {b: to_rank(-ndi.gaussian_filter(a, b)) for b in BLURS}
-    smooth = to_rank(-roughness(a))
-    return dark, smooth
+# ---------------------------------------------------------------------------
+# Method 1: darkness only (for comparison)
+# ---------------------------------------------------------------------------
 
 
-def segment(dark, smooth, blur, weight):
-    score = weight * dark[blur] + (1.0 - weight) * smooth
-    return score > otsu(score)
+def measure_darkness_only(image, blur_strength):
+    """Blur the photo, let Otsu pick a gray cut-off, call the darker side carbide."""
+    photo = normalize(image)  # stretch brightness to 0..1
+    smooth_photo = blur(photo, blur_strength)
+    cut_off = otsu(smooth_photo)
+    return smooth_photo < cut_off  # True where darker than the cut-off
 
 
-class DarkSmoothModel:
-    def __init__(self):
-        self.blur = None
-        self.weight = None
-
-    def fit(self, cached_maps, truths):
-        """Pick blur and weight with the smallest mean fraction error on training regions."""
-        best = None
-        for blur, weight in itertools.product(BLURS, WEIGHTS):
-            errors = [
-                abs(segment(d, s, blur, weight).mean() - truth.mean())
-                for (d, s), truth in zip(cached_maps, truths)
-            ]
-            score = float(np.mean(errors))
-            if best is None or score < best[0]:
-                best = (score, blur, weight)
-        _, self.blur, self.weight = best
-        return self
-
-    def predict(self, dark_smooth):
-        dark, smooth = dark_smooth
-        mask = segment(dark, smooth, self.blur, self.weight)
-        return mask, float(mask.mean())
+# ---------------------------------------------------------------------------
+# Method 2: darkness + smoothness
+# ---------------------------------------------------------------------------
 
 
-class DarknessOnlyModel:
-    """Comparison method: blur, then Otsu cut-off per image, carbide = darker side.
+def prepare_maps(image):
+    """Compute the darkness maps (one per blur) and the smoothness map once.
 
-    No ranks and no smoothness. The blur amount is picked on training regions.
+    These take a moment to compute, so we make them once per photo and reuse
+    them while trying different settings.
     """
+    photo = normalize(image).astype(np.float32)
+    darkness = {}
+    for strength in BLUR_CHOICES:
+        # Minus sign: darker pixels should get a HIGHER rank.
+        darkness[strength] = rank_within_image(-blur(photo, strength))
+    # Minus sign: smoother pixels should get a HIGHER rank.
+    smoothness = rank_within_image(-roughness_map(photo))
+    return {"darkness": darkness, "smoothness": smoothness}
 
-    def __init__(self):
-        self.blur = None
-        self.weight = 1.0
 
-    @staticmethod
-    def masks(image):
-        a = normalize(image).astype(np.float32)
-        out = {}
-        for b in BLURS:
-            s = ndi.gaussian_filter(a, b)
-            out[b] = s < otsu(s)
-        return out
+def measure_dark_and_smooth(maps, blur_strength, weight):
+    """Mix darkness and smoothness into one score, split it with Otsu."""
+    darkness = maps["darkness"][blur_strength]
+    smoothness = maps["smoothness"]
+    score = weight * darkness + (1.0 - weight) * smoothness
+    cut_off = otsu(score)
+    return score > cut_off  # True where the pixel is dark and smooth enough
 
-    def fit(self, cached_masks, truths):
-        self.blur = min(
-            BLURS,
-            key=lambda b: np.mean(
-                [abs(m[b].mean() - t.mean()) for m, t in zip(cached_masks, truths)]
-            ),
-        )
-        return self
 
-    def predict(self, masks):
-        mask = masks[self.blur]
-        return mask, float(mask.mean())
+# ---------------------------------------------------------------------------
+# Picking the settings on training samples
+# ---------------------------------------------------------------------------
+
+
+def fraction_error(mask, true_mask):
+    """How far off the carbide fraction is (0.10 = 10 percentage points)."""
+    return abs(mask.mean() - true_mask.mean())
+
+
+def choose_blur_for_darkness_only(training_images, training_truths):
+    """Try every blur on the training photos; keep the one with the smallest average error."""
+    best_blur, best_error = None, None
+    for strength in BLUR_CHOICES:
+        errors = []
+        for image, truth in zip(training_images, training_truths):
+            mask = measure_darkness_only(image, strength)
+            errors.append(fraction_error(mask, truth))
+        average_error = np.mean(errors)
+        if best_error is None or average_error < best_error:
+            best_blur, best_error = strength, average_error
+    return best_blur
+
+
+def choose_settings_for_dark_and_smooth(training_maps, training_truths):
+    """Try every (blur, weight) pair on the training photos; keep the best pair."""
+    best_settings, best_error = None, None
+    for strength in BLUR_CHOICES:
+        for weight in WEIGHT_CHOICES:
+            errors = []
+            for maps, truth in zip(training_maps, training_truths):
+                mask = measure_dark_and_smooth(maps, strength, weight)
+                errors.append(fraction_error(mask, truth))
+            average_error = np.mean(errors)
+            if best_error is None or average_error < best_error:
+                best_settings, best_error = (strength, weight), average_error
+    return best_settings
