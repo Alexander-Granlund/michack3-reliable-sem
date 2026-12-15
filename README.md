@@ -1,5 +1,7 @@
 # Know when to stop
 
+> **Team members and AI assistants: start with [TEAM.md](TEAM.md)** (goal, who does what, setup, rules).
+
 **Can an SEM workflow tell when a microstructure measurement is reliable—and when another image would help?**
 
 A challenge for [Microscopy Hackathon 3](https://kaliningroup.github.io/mic_hackathon_3/). Measure the **eutectic-carbide area fraction** in high-chromium cast iron, then decide whether to accept the measurement, request another recorded view, or abstain.
