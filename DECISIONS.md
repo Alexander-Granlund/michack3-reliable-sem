@@ -219,3 +219,32 @@ Added full-dataset metadata notes to `notes/01_sem_physics_and_hcci.md` (Section
   to test a nearly-free SE second opinion.
 
 
+## 2026-12-16: Worker 2, first figures, random seeds 0-19, plan additions
+
+Scripts `scripts/plots_*.py`, output and how-to in `figures/` (see `figures/README.md`). All numbers below come from these scripts run on `results/public` and `results/public_otsu`.
+- `tradeoff.png` + `tradeoff_table.md`: error vs cost and error vs coverage, every starter policy; table adds per-specimen MAE, IoU, wrong stops.
+- `regions.png` + `region_table.md`: all 12 regions, fast vs slow BSE error, plus the starter gate's predicted risk.
+- `random_seeds_table.md`: random upgrade for seeds 0-19, rebuilt from the saved per-region errors with the starter's own
+  `budget_matched_random` (seconds instead of 20 x 1m43s runs). Checks: reproduces seed 17 exactly, and seed 0 matches a full benchmark run (15.62 pp).
+
+**Findings**
+- Random upgrade over seeds 0-19: Otsu 14.43-15.62 pp (median 14.56), fitted 19.26-21.77 (median 19.85).
+  The default seed 17 is the *best* of the 20 for Otsu. Only 5 different outcomes in 20 seeds: the same seed is reused in every
+  fold, so the same subset position is picked in all three folds.
+- Quality gate vs random at equal cost: fitted gate (22.35) is worse than all 20 seeds; Otsu gate (15.09) is worse than the median seed.
+- **The starter gate ranks regions backwards on held-out specimens.** Spearman(predicted risk, real error) over the 12 regions:
+  -0.69 for Otsu, -0.16 for fitted. The 4 Otsu regions it trusts most have mean error 27.4 pp; the 4 it trusts least 8.4 pp.
+  Our trust rule must at least get this ordering the right way round; worth checking on training folds.
+- Slow scan helps some regions a lot (Otsu Q980_9h_AC_Overview_Nital 13.1 -> 1.9; fitted AsCast_Overview_Nital 15.0 -> 3.9)
+  and hurts others (fitted Q980_9h_AC_Detail_Nital 4.0 -> 15.2). On average a bit more help in Nital (0.3 µs) regions,
+  but signs are mixed in both etchants, so this is not a rule.
+
+**Plan additions (proposed; PLAN.md itself left to Alexander)**
+1. One output format: our method writes `roi_results.csv` + `summary.json` like the starter (columns in `figures/README.md`).
+   Then Thursday's figures are one command each, not integration work.
+2. Compare our policy with random upgrade over seeds 0-19 (median and range), not seed 17 only (docs/evaluation.md point 10).
+3. Run several budgets (upgrade fraction 0.25 / 0.5 / 0.75) so the trade-off plot shows a curve (also point 10).
+4. Figures start now on the starter results; Thursday only reruns them. Still to do: examples figure (one confident error,
+   AsCast_Detail_Nital; one helpful extra view, Q980_9h_AC_Overview_Nital).
+5. Freeze the method's settings before the final held-out run and note the time here (point 1), since some design choices
+   were made after looking at all 12 regions.
