@@ -8,6 +8,39 @@ A challenge for [Microscopy Hackathon 3](https://kaliningroup.github.io/mic_hack
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/DL4EM/michack3-reliable-sem/blob/main/notebooks/01_getting_started.ipynb) **or [run locally](#run-locally)**
 
+## Our method (team submission)
+
+**In one line:** measure the carbide on the cheap fast BSE photo; if one of two warning lights is on, buy the slow BSE photo and measure again with a second clue (smoothness).
+
+```
+fast BSE photo ──► darkness only (blur + Otsu) ──► warning lights ──► calm?    ──► accept fast answer
+                                                   (nudge test,       worried? ──► slow BSE photo ──► darkness + smoothness
+                                                    two methods disagree)
+```
+
+Results (specimen held out, settings picked on the other two specimens only; mean error in percentage points, pp):
+
+| Policy | Slow photos | Mean error | Wrong stops (>5 pp) |
+|---|---:|---:|---:|
+| Training-average guess (starter's bar to beat) | 0 / 12 | 14.26 | |
+| Always fast, darkness only | 0 / 12 | 9.95 | 58% |
+| **Slow photo for the most worrying region of each specimen** | **3 / 12** | **5.29** (random pick, same 3 photos: 8.59) | 50% |
+| Always slow, darkness + smoothness | 12 / 12 | 4.52 | 17% |
+
+Known limit: smooth austenite looks like carbide to the smoothness clue, and we found no reliable signal to *give up* (abstain), so every region gets an answer. Full reasoning, numbers and caveats: [DECISIONS.md](DECISIONS.md). Plan and glossary: [PLAN.md](PLAN.md). Physics notes: [notes/](notes/). Figures: [figures/](figures/).
+
+**Run it** (from the repository root, after the setup in [TEAM.md](TEAM.md) and `python scripts/download_data.py`):
+
+```bash
+python scripts/measure_darkness.py            # step 2: fast photo, darkness only
+python scripts/measure_dark_smooth.py bse_high # step 3: slow photo, darkness + smoothness
+python scripts/trust_rule.py                  # step 6: the trust rule, one region at a time
+python scripts/trust_budget_curve.py          # step 8: error vs number of slow photos, vs random
+python scripts/save_trust_results.py          # step 9: results in the starter format (for figures/)
+```
+
+**Code we did not write:** this repository is a fork of the challenge starter [DL4EM/michack3-reliable-sem](https://github.com/DL4EM/michack3-reliable-sem) (MIT). We reuse its data downloader, `normalize`, `otsu` and `summarize`; all `scripts/measure_*`, `scripts/trust_*`, `scripts/check_*`, `scripts/show_views.py`, `scripts/save_trust_results.py` and `scripts/plots_*` are ours. Written with help from AI assistants (Claude, Gemini). Dataset: Bachmann et al., HCCI dataset, Zenodo, DOI [10.5281/zenodo.21931379](https://doi.org/10.5281/zenodo.21931379) (CC BY 4.0).
+
 ## The scientific problem
 
 High-chromium cast iron contains hard carbides within a metallic matrix. Carbide amount and morphology, together with the matrix, influence its response to abrasive wear; measuring these features is part of understanding the material. See, for example, [this study of carbide fraction and wear](https://doi.org/10.1016/j.wear.2022.204312). Here the measurement is deliberately specific: **what fraction of the imaged area is occupied by eutectic carbides?** A segmentation turns that question into a number by counting carbide pixels. The challenge concerns this two-dimensional measurement, rather than predicting wear resistance or inferring a bulk volume fraction from a single crop.
