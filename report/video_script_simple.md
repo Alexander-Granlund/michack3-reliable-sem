@@ -13,11 +13,11 @@ About 310 spoken words, about 2:10 at a calm pace (limit: 3:00). Numbers come fr
 *Source:* fast scans 0.3 or 0.5 µs per pixel, slow scans 10 µs (10 ÷ 0.5 = 20, 10 ÷ 0.3 ≈ 33, so 20-33 times).
 
 ## Scene 2: Why it's hard (0:20-0:45) · Bogdan
-**On screen:** three BSE photos side by side, one per sample (AsCast, Q980_0h_WC, Q980_9h_AC), carbide outlined. Big text: "Guess the average: 14.3 points off. Starter code: 15.7 points off."
+**On screen:** three BSE photos side by side, one per sample (AsCast, Q980_0h_WC, Q980_9h_AC), carbide outlined. Big text: "Guess the average: 14.3 points off. Starter code: 15.7 and 20.1 points off." (`figures/video_scene2.png`)
 
 > "We measure how much of each photo is carbide, hard grains in cast iron. Carbide looks darker in BSE photos, because its light carbon atoms bounce back fewer electrons. But how dark changes from sample to sample, so one fixed cut-off fails. Both starter methods did worse than just guessing the average."
 
-*Numbers:* starter fixed cut-off 20.1, starter Otsu 15.7, guess the average 14.3 (`figures/results_table.md`, fast scan). The picture `video_scene2.png` shows only the 15.7 (the better starter method).
+*Numbers:* starter fixed cut-off 20.1, starter Otsu 15.7, guess the average 14.3 (`figures/results_table.md`, fast scan).
 
 ## Scene 3: How we measure (0:45-1:10) · Alexander
 **On screen:** one photo in 3 small steps: photo → blurred → carbide coloured in. Text: "Fast photo, darkness: 10 points off. Slow photo, darkness + smoothness: 4.5 points off."
@@ -30,18 +30,18 @@ About 310 spoken words, about 2:10 at a calm pace (limit: 3:00). Numbers come fr
 > "So when should we buy the slow photo? We use two warning lights, from the fast photo alone. One: nudge the cut-off. If the answer jumps, it's shaky. Two: compare both methods. If they disagree, something's wrong. Here, the starter code was 51 points off and said 'no risk'. Our disagree light caught it, and 48 points off became 2."
 
 ## Scene 5: Does it work? (1:35-1:55) · Bogdan
-**On screen:** `figures/tradeoff.png`, full screen. Point at: our blue curve (5.29), the random diamond (8.59), always slow (4.52).
+**On screen:** `figures/video_scene5.png`, full screen. Point at: our picks (5.3), the random diamond (8.6), always slow (4.5).
 
-> "We tested fairly: tune on two samples, test on the third. Buying the slow photo only for the most worrying spot in each sample, three of twelve, cuts the error from 10 to 5.3 points. Always slow gives 4.5, with almost four times the beam time. Random picks give 8.6."
+> "We tested fairly: tune on two samples, test on the third. Buying the slow photo only for the most worrying spot in each sample, three of twelve, cuts the error from 10 to 5.3 points. Always slow gives 4.5, with about three and a half times the beam time. Random picks give 8.6."
 
-*Source:* worry order 1 per sample 5.29 pp at 2.90 µs/px; always slow 4.52 at 10.40; random same budget 8.59 (beats all 20 random seeds, 5.97-10.24).
+*Source:* worry order 1 per sample 5.29 pp at 2.90 µs/px; always slow 4.52 at 10.40 (10.40 ÷ 2.90 = 3.6 times); random same budget 8.59 (beats all 20 random seeds, 5.97-10.24).
 
 ## Scene 6: Limits + thanks (1:55-2:15) · Alexander
 **On screen:** left, Q980_0h_WC_Overview_Nital with wrongly added pixels in orange (right panel of `figures/examples.png`). Right: 3 short bullets. Bottom: GitHub link, "Starter code: DL4EM/michack3-reliable-sem (MIT) · HCCI dataset: Bachmann et al., Zenodo 10.5281/zenodo.21931379 (CC BY 4.0)".
 
 > "Our limits: austenite, another form of the metal, is smooth like carbide and fools even the slow photo. A fix using the SE photo only truly helped one spot, so we left it out. With three samples, we're better on average, not always. Our code is on GitHub. Thanks to the starter code and the HCCI dataset by Bachmann and colleagues."
 
-*Note:* the SE sentence assumes we keep the SE veto out of the method (DECISIONS.md, Worker 2 SE fix note).
+*Source:* Alexander decided on Dec 16 to keep the SE veto out of the method (DECISIONS.md, newest SE veto note).
 
 ---
 
@@ -49,6 +49,8 @@ About 310 spoken words, about 2:10 at a calm pace (limit: 3:00). Numbers come fr
 - **What are "points off"?** Distance from the true carbide %: true 30%, we say 44% → 14 points off.
 - **Why does guessing the average beat the starter?** True values are always 19-62%, so a middle guess is never terribly wrong; the starter is sometimes hugely wrong (51 points).
 - **Why two warning lights?** They catch different mistakes (like a smoke detector and a CO detector). We use the bigger one as the worry score.
+- **Is the nudge light your own idea?** Not entirely. The starter's quality gate uses the same ±0.04 nudge as one of its inputs. We do it on the blurred photo and use it directly as a warning. The disagree light is our addition, and it is the one that caught the 48-point miss.
+- **Do the 5.3 points come from deciding one spot at a time?** No. We first look at the fast photos of all four spots of a sample, then pick the most worrying one. Our one-spot-at-a-time rule gives 6.0 points with 7 slow photos (random: 7.6).
 - **Why compare with random?** To show the lights pick the *right* photos, not just more photos.
 - **Why does austenite fool us?** It is smooth, so it passes the smoothness clue. In Q980_0h_WC it is also dark, so it passes both clues; in AsCast it is bright in BSE, and smoothness overrules darkness there (DECISIONS.md, step 7b).
 - **The starter's Otsu also picks a cut-off per photo. Why are you better (9.95 vs 15.7)?** Our version blurs the photo much more first (blur strength picked on the training specimens; it always chose the strongest we allowed). That removes the noise speckles.
