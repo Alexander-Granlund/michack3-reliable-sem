@@ -8,19 +8,21 @@ About 310 spoken words, about 2:10 at a calm pace (limit: 3:00). Numbers come fr
 ## Scene 1: The question (0:00-0:20) · Bogdan
 **On screen:** title "Fast first, slow if unsure", names, "Chalmers · Student team · Problem 3.19". One fast BSE photo next to the slow photo of the same spot.
 
-> "An electron microscope can photograph a spot fast or slow. The fast photo is cheap but noisy. The slow one is clean, but takes twenty to thirty times longer. Our question: can the computer tell when the fast photo is good enough?"
+> "An electron microscope can photograph a spot fast or slow. The fast photo is cheap but noisy. The slow one is clean, but takes twenty times longer or more. Our question: can the computer tell when the fast photo is good enough?"
 
-*Source:* fast scans 0.3 or 0.5 µs per pixel, slow scans 10 µs (10 ÷ 0.5 = 20, 10 ÷ 0.3 ≈ 33).
+*Source:* fast scans 0.3 or 0.5 µs per pixel, slow scans 10 µs (10 ÷ 0.5 = 20, 10 ÷ 0.3 ≈ 33, so 20-33 times).
 
 ## Scene 2: Why it's hard (0:20-0:45) · Bogdan
 **On screen:** three BSE photos side by side, one per sample (AsCast, Q980_0h_WC, Q980_9h_AC), carbide outlined. Big text: "Guess the average: 14.3 points off. Starter code: 15.7 points off."
 
-> "We measure how much of each photo is carbide, hard grains in cast iron. Carbide looks darker in BSE photos, because its light carbon atoms bounce back fewer electrons. But how dark changes from sample to sample, so one fixed cut-off fails. The starter code did worse than just guessing the average."
+> "We measure how much of each photo is carbide, hard grains in cast iron. Carbide looks darker in BSE photos, because its light carbon atoms bounce back fewer electrons. But how dark changes from sample to sample, so one fixed cut-off fails. Both starter methods did worse than just guessing the average."
+
+*Numbers:* starter fixed cut-off 20.1, starter Otsu 15.7, guess the average 14.3 (`figures/results_table.md`, fast scan). The picture `video_scene2.png` shows only the 15.7 (the better starter method).
 
 ## Scene 3: How we measure (0:45-1:10) · Alexander
 **On screen:** one photo in 3 small steps: photo → blurred → carbide coloured in. Text: "Fast photo, darkness: 10 points off. Slow photo, darkness + smoothness: 4.5 points off."
 
-> "We use two clues. Darkness: we blur the photo and let the computer pick a cut-off for each photo. On the fast photo, that's 10 points off. Smoothness: carbide is smooth, metal is grainy. On the clean slow photo, both clues together reach 4.5 points. On the noisy fast photo, everything looks grainy."
+> "We use two clues. Darkness: we blur the photo strongly and let the computer pick a cut-off for each photo. On the fast photo, that's 10 points off. Smoothness: carbide is smooth, metal is grainy. On the clean slow photo, both clues together reach 4.5 points. On the noisy fast photo, everything looks grainy."
 
 ## Scene 4: Knowing when to worry (1:10-1:35) · Alexander
 **On screen:** AsCast_Detail_Nital. Left: starter's answer, label "Starter: 51 points off, risk score 0". Right: two warning lights (nudge green, disagree red). Arrow to the slow photo: "48 → 2 points off".
@@ -48,4 +50,5 @@ About 310 spoken words, about 2:10 at a calm pace (limit: 3:00). Numbers come fr
 - **Why does guessing the average beat the starter?** True values are always 19-62%, so a middle guess is never terribly wrong; the starter is sometimes hugely wrong (51 points).
 - **Why two warning lights?** They catch different mistakes (like a smoke detector and a CO detector). We use the bigger one as the worry score.
 - **Why compare with random?** To show the lights pick the *right* photos, not just more photos.
-- **Why does austenite fool us?** It is smooth and can be dark, so it passes both clues.
+- **Why does austenite fool us?** It is smooth, so it passes the smoothness clue. In Q980_0h_WC it is also dark, so it passes both clues; in AsCast it is bright in BSE, and smoothness overrules darkness there (DECISIONS.md, step 7b).
+- **The starter's Otsu also picks a cut-off per photo. Why are you better (9.95 vs 15.7)?** Our version blurs the photo much more first (blur strength picked on the training specimens; it always chose the strongest we allowed). That removes the noise speckles.
