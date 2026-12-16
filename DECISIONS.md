@@ -631,3 +631,65 @@ Found while checking everything before we submit. These are your files, so nothi
 Good to know: problems 1-3 in `report/fresh_clone_check.md` are fixed in README. `report/video_script_simple.md` got small
 changes (beam time is 3.6 times, not "almost four"; picture names; two judge answers), so pull before you edit it. Our own code
 is now MIT, with both our names in `LICENSE` and `CITATION.cff`.
+
+## 2026-12-16 (evening): Worker 2, the to-do list above is done
+
+1. **Legend in `figures/tradeoff.png`:** now "Decision rule: trust rule, quality gate". Nothing else in the picture changed, and
+   `tradeoff_table.md` came out the same. Paste the new picture into Google Docs. The same wrong words were in two comments
+   (`scripts/plots_tradeoff.py`, `scripts/plots_regions.py`); they now say that the gate ranks the regions of a specimen together.
+2. **Old drafts:** `report/summary.md` and `report/video_script.md` start with "OLD DRAFT. Do not use this file." and a link to
+   the `_simple` version.
+3. **`figures/video_scene1.png`:** `scripts/plots_video_scene1.py` now measures the shift itself (it tries every shift up to 30
+   pixels and keeps the best match). In Q980_0h_WC_Overview_Nital the slow photo sits 15 pixels lower and 4 pixels further right
+   than the fast photo, the same as your "about 15". The slow photo is cut at the matching place, so the two photos line up.
+
+## 2026-12-16 (evening): Worker 2, the random control: 20 seeds are only a few different picks
+
+**What I found.** For "random, same slow photos" we showed two things: the exact average over all random picks, and the best
+and worst of seeds 0-19 (the starter's own random procedure). The seeds range is narrower than the real range of random picks.
+The starter uses the same seed in every fold, so the picks in the three specimens are tied together. With one slow photo per
+specimen the 20 seeds give only 4 different results (5.97, 8.97, 9.19 and 10.24 pp). An independent reviewer found this while
+checking the new video picture for scene 5; I confirmed it with my own run. The tied seeds were already noted for the starter's
+gate in my "first figures" entry above ("Only 5 different outcomes in 20 seeds"). New here is what it means for our own claim.
+
+**The numbers without seeds.** `scripts/plots_random_seeds.py` now tries EVERY possible random pick (for one slow photo per
+specimen: 4 × 4 × 4 = 64 picks). The results are in three random columns at the right of `figures/results_table.md`:
+
+| Our choice | Our MAE (pp) | Random: seeds 0-19 (different outcomes) | Random: all possible picks | Picks better than ours |
+|---|---:|---:|---:|---:|
+| Worry order, 1 slow photo per specimen | 5.29 | 5.97–10.24 (4) | 4.96–11.23 | 2 of 64 |
+| Worry order, 2 per specimen | 4.61 | 4.99–9.26 (5) | 3.73–10.75 | 23 of 216 |
+| Trust rule | 6.03 | 5.05–9.71 (6) | 4.55–10.69 | 8 of 24 |
+| Worry order, 3 per specimen | 4.81 | 4.24–8.50 (4) | 3.24–9.51 | 20 of 64 |
+
+**What this means.**
+- Nothing in the method or in its numbers changes. The random *averages* (8.59, 7.24, 7.61, 5.88 pp) were exact before and
+  stay the same. No other number in the results table changed (checked cell by cell against the committed table).
+- "Better than all 20 random seeds" is literally true for 1 and 2 slow photos per specimen, but it says less than it sounds.
+  The exact statement for our headline: **only 2 of the 64 possible random picks are better than ours.**
+- With more slow photos the worry order is less special: 23 of 216 random picks are better with 2 per specimen (about 1 in 9),
+  20 of 64 with 3 per specimen (almost 1 in 3). For the trust rule it is 8 of 24 (1 in 3).
+- So with one slow photo per specimen the lights beat chance (only 2 of 64 random picks are better), and less clearly with
+  more. Most of that gap is one region, AsCast_Detail_Nital (48.4 → 2.1). In Q980_9h_AC the first pick was slightly worse than
+  a random one (3.63 against 3.34).
+
+**What I changed.** `scripts/plots_random_seeds.py` (new function `all_random_picks`; it stops if the average of all picks is
+not the exact average we already show, or if a policy's answer in a region is neither the fast nor the slow answer),
+`scripts/plots_results_table.py` (three random columns instead of one; it stops if the seeds range is not narrower than the
+range of all picks), `figures/results_table.md` and `.csv`, `figures/README.md`. The video picture `figures/video_scene5.png`
+shows only the random average, no seeds range.
+
+**Open, for Alexander to decide.** The shaded band and the thin bars in `figures/tradeoff.png` (Figure 1 of the summary, also in
+the README) still show the seeds range. So do the seeds columns of `figures/tradeoff_table.md` and
+`figures/trust_rule_decisions.md`.
+- Option A: leave the figure. Its own note already says "band or bar = range over seeds 0-19". Then only the caption in the
+  summary needs a change (point B2 in the fix list below).
+- Option B (my recommendation): the band shows all possible random picks. Then our line lies inside the band everywhere, in its
+  lower part (today it is below the band at 1 and 2 slow photos per specimen). It looks less impressive, but it is the true
+  picture.
+If I hear nothing, it stays A. B takes a few minutes; tell worker 2.
+
+**Also for Alexander.** `report/summary_number_check.md` is a fix list for `report/summary_simple.md` (text of 19:05): every
+number in the summary is right, 2 sentences are wrong and 11 places give the reader the wrong idea, each with a suggested
+sentence. The places about random runs are B2 and B3 there. Its part D lists the same points in
+`report/video_script_simple.md` and in the "Known limits" of `README.md`.
