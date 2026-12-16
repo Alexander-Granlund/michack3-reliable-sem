@@ -387,3 +387,26 @@ The rule decides region by region (sequential, not a batch ranking).
 with 3 specimens (high overfitting risk). Our method therefore always reports a number (coverage 100%); decisions are only
 accept vs buy the slow photo. Known blind spot for the write-up: **smooth austenite looks like carbide to the smoothness clue**;
 SE contrast is a promising but untested fix for Q980_0h_WC-like material.
+
+## 2026-12-16: Budget curve (Worker 1, step 8)
+
+- 8a (first version): limiting how many *training* regions may get a slow photo did not control how many the hidden
+  sample got (0% budget still bought 2, every other budget bought 7). Not a usable cost dial; replaced.
+- 8b (`scripts/trust_budget_curve.py`): **worry score** = the bigger of the two warning lights (both in pp).
+  For budget k, buy slow photos for the k most worrying regions of each sample (batch ranking within a sample;
+  the step 6 rule stays our sequential, one-region-at-a-time rule). Measurement settings still picked on training samples only.
+
+| Slow photos | Worry order | Random, same k (exact average) | Perfect (hindsight, uses answers) |
+|---:|---:|---:|---:|
+| 0 / 12 | 9.95 | 9.95 | 9.95 |
+| 3 / 12 | **5.29** | 8.59 | 4.96 |
+| 6 / 12 | 4.61 | 7.24 | 3.73 |
+| 9 / 12 | 4.81 | 5.88 | 3.24 |
+| 12 / 12 | 4.52 | 4.52 | 4.52 |
+
+- Worry order beats random at every budget in between. Its first pick per sample is AsCast_Detail_Nital, Q980_0h_WC_Overview_Nital
+  and Q980_9h_AC_Overview_Nital.
+- **Headline:** 3 slow photos (one per sample) give 5.29 pp vs 4.52 pp for buying all 12. Scan time summed over the 12 regions
+  (µs per pixel): 12 fast photos = 6 × 0.3 + 6 × 0.5 = 4.8; plus 3 slow = 34.8; plus 12 slow = 124.8. So about 28% of the
+  scan time for nearly the same accuracy.
+- 6 → 9 photos gets slightly worse (4.61 → 4.81): the extra slow photos hit regions where smoothness confuses austenite with carbide.
