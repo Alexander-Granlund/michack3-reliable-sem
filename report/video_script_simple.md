@@ -34,7 +34,7 @@ About 310 spoken words, about 2:10 at a calm pace (limit: 3:00). Numbers come fr
 
 > "We tested fairly: tune on two samples, test on the third. Buying the slow photo only for the most worrying spot in each sample, three of twelve, cuts the error from 10 to 5.3 points. Always slow gives 4.5, with about three and a half times the beam time. Random picks give 8.6."
 
-*Source:* worry order 1 per sample 5.29 pp at 2.90 µs/px; always slow 4.52 at 10.40 (10.40 ÷ 2.90 = 3.6 times); random same budget 8.59 (beats all 20 random seeds, 5.97-10.24).
+*Source:* worry order 1 per sample 5.29 pp at 2.90 µs/px; always slow 4.52 at 10.40 (10.40 ÷ 2.90 = 3.6 times); random same budget 8.59 on average (of all 64 possible random picks, only 2 are better than ours).
 
 ## Scene 6: Limits + thanks (1:55-2:15) · Alexander
 **On screen:** left, Q980_0h_WC_Overview_Nital with wrongly added pixels in orange (right panel of `figures/examples.png`). Right: 3 short bullets. Bottom: GitHub link, "Starter code: DL4EM/michack3-reliable-sem (MIT) · HCCI dataset: Bachmann et al., Zenodo 10.5281/zenodo.21931379 (CC BY 4.0)".

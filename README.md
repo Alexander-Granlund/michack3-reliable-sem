@@ -41,7 +41,8 @@ Every region gets an answer (coverage 100%). All policies, including the starter
 
 **Known limits**
 
-- Smooth austenite looks like carbide to the smoothness clue. Two answers stay more than 10 pp off even with the slow photo.
+- Smooth austenite (another form of the metal) fools us, even on the slow photo. In AsCast it fools the smoothness clue. In Q980_0h_WC it is also fairly dark, so there it mostly fools the darkness clue. Two slow answers are more than 10 pp off (13.0 and 10.6), and one of them was only 0.1 pp off with the fast photo.
+- With 1 slow photo per specimen, only 2 of the 64 possible random picks are better than ours. With more slow photos our advantage is smaller: for the trust rule, 8 of 24 random picks are better.
 - The lights find the biggest mistakes, not all of them. With 3 slow photos, half of the answers are still more than 5 pp off, about the same as for random picks (48%).
 - We found no reliable signal to *give up* (abstain), so every region gets an answer, even a wrong one.
 - There are only 3 specimens. The settings never see the hidden specimen, but we designed the method after looking at numbers from all 12 regions, so the results may be a little optimistic.
