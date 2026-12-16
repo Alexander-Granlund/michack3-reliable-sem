@@ -21,6 +21,7 @@ Saves figures/random_seeds_table.md.
 """
 
 import argparse
+import itertools
 from pathlib import Path
 
 import numpy as np
@@ -145,7 +146,83 @@ def average_over_specimens(per_specimen):
 def random_seed_range(rows, regions, chooser_policy):
     """MAE of the starter's random procedure for every seed in SEEDS, with chooser_policy's slow scans."""
     errors = [random_upgrade_error(rows, regions, seed, chooser_policy) for seed in SEEDS]
-    return {"errors": errors, "min": min(errors), "median": float(np.median(errors)), "max": max(errors)}
+    return {"errors": errors, "min": min(errors), "median": float(np.median(errors)), "max": max(errors),
+            "distinct_outcomes": len({round(e, 9) for e in errors})}
+
+
+def all_random_picks(rows, regions, chooser_policy):
+    """The MAE of EVERY possible random pick, not only of the 20 seeds.
+
+    The random control gives the slow scan to as many regions of each held-out
+    specimen as chooser_policy did. There are only a few ways to do that: 4 ways
+    to pick 1 (or 3) of 4 regions, 6 ways to pick 2. One full random pick is one
+    way per specimen, for example 4 x 4 x 4 = 64 full picks. We try them all,
+    so nothing depends on dice or seeds.
+
+    Why we need this: the starter's procedure (budget_matched_random) runs with
+    the same seed in every fold, so the picks in the three specimens are tied
+    together (with the same number of slow scans in every specimen it is the
+    same position in each). So the 20 seeds give only a few different outcomes,
+    and their range is narrower than the range of all picks.
+
+    Returns the sorted MAEs of all picks, their min and max, chooser_policy's
+    own MAE, and how many picks have a lower MAE than chooser_policy.
+    """
+    fast_errors = errors_by_policy(rows, "always_low")
+    slow_errors = errors_by_policy(rows, "always_high")
+    chooser = {row["roi"]: row for row in rows if row["policy"] == chooser_policy}
+
+    # Check, region by region: chooser_policy's answer is the slow answer where it
+    # bought the slow scan, and the fast answer everywhere else. Only then is its own
+    # choice one of the picks below, and counting the picks that beat it is fair.
+    for name in chooser:
+        if "bse_high" in chooser[name]["requested"]:
+            expected_error = slow_errors[name]
+        else:
+            expected_error = fast_errors[name]
+        if not np.isclose(chooser[name]["error_pp"], expected_error, rtol=0, atol=1e-9):
+            raise ValueError(f"{chooser_policy}, {name}: its error {chooser[name]['error_pp']} is not the "
+                             f"always-fast or always-slow error {expected_error}, so it is not one of the picks")
+
+    own_errors = []         # chooser_policy's own MAE in each specimen
+    ways_per_specimen = []  # for each specimen: the MAE of every way to place its slow scans
+    for specimen in sorted({region["specimen"] for region in regions}):
+        names = [r["roi"] for r in regions if r["specimen"] == specimen]
+        slow_scans = sum("bse_high" in chooser[name]["requested"] for name in names)
+        own_errors.append(np.mean([chooser[name]["error_pp"] for name in names]))
+
+        ways = []
+        for picked in itertools.combinations(names, slow_scans):
+            errors = []
+            for name in names:
+                if name in picked:
+                    errors.append(slow_errors[name])
+                else:
+                    errors.append(fast_errors[name])
+            ways.append(np.mean(errors))
+        ways_per_specimen.append(ways)
+
+    # One full pick = one way per specimen. itertools.product goes through every
+    # combination of one way from each specimen. The MAE of a full pick is the
+    # average over the specimens (like the benchmark).
+    pick_errors = []
+    for one_way_each in itertools.product(*ways_per_specimen):
+        pick_errors.append(float(np.mean(one_way_each)))
+    pick_errors.sort()  # lowest MAE first: the first is the luckiest pick, the last the unluckiest
+    own_error = float(np.mean(own_errors))
+
+    # Check: the average of all picks must be the exact average we already show.
+    exact_average = exact_random_result(rows, regions, chooser_policy)["mae_pp"]
+    if not np.isclose(np.mean(pick_errors), exact_average, rtol=0, atol=1e-9):
+        raise ValueError(f"{chooser_policy}: all picks average {np.mean(pick_errors)}, exact average {exact_average}")
+
+    # Count the picks that beat chooser_policy (a tie does not count as better).
+    better = 0
+    for error in pick_errors:
+        if error < own_error - 1e-9:
+            better += 1
+    return {"errors": pick_errors, "min": pick_errors[0], "max": pick_errors[-1], "count": len(pick_errors),
+            "own_error": own_error, "better_than_own": better}
 
 
 def best_possible_result(rows, regions, chooser_policy, tolerance_pp=5.0):

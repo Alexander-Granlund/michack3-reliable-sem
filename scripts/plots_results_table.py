@@ -9,8 +9,10 @@ Blocks, top to bottom:
     control that buys the same number of slow scans per held-out specimen and
     the best possible choice of that many (uses the answers: a ceiling).
 Columns: slow scans, cost, MAE (all and per specimen), coverage, wrong stops with
-both denominators (docs/evaluation.md point 9), IoU, and the random control's
-range over seeds 0-19 (point 10).
+both denominators (docs/evaluation.md point 9), IoU, and for the random control:
+its range over seeds 0-19 (point 10) with the number of different outcomes, its
+range over ALL possible random picks, and how many of those picks have a lower
+MAE than the choice they are compared with.
 
 Every number is read from the results folders, never typed in:
     results/public, results/public_otsu   made by scripts/run_baseline.py
@@ -31,7 +33,8 @@ import csv
 from pathlib import Path
 
 import plots_common as common
-from plots_random_seeds import SEEDS, best_possible_result, exact_random_result, random_seed_range, seed_results
+from plots_random_seeds import (SEEDS, all_random_picks, best_possible_result, exact_random_result, random_seed_range,
+                                seed_results)
 
 STEP_NAMES = {
     "darkness_fast": "Darkness only (step 2) on the fast scan",
@@ -45,15 +48,20 @@ OURS = "results/trust_rule_full"
 OUR_POLICIES = ["always_low", "worry_top1", "worry_top2", "trust_rule", "worry_top3", "always_high"]
 
 
-def table_row(group, name, result, pixels, slow_scans, seed_range=None):
-    """One line of the table: the numbers we show for one policy."""
+def table_row(group, name, result, pixels, slow_scans, seeds=None, all_picks=None):
+    """One line of the table: the numbers we show for one policy.
+
+    seeds and all_picks are only given for a random row: the starter's random
+    procedure for seeds 0-19, and every possible random pick.
+    """
     return {
         "group": group,
         "name": name,
         "result": result,
         "slow_scans": slow_scans,
         "cost": result["cost_proxy"] / pixels,  # µs of beam time per pixel
-        "seed_range": seed_range,
+        "seeds": seeds,
+        "all_picks": all_picks,
     }
 
 
@@ -71,7 +79,7 @@ def starter_rows(folder, group, pixels, data_folder):
         table_row(group, "Quality gate", policies["quality_gate"], pixels, slow["quality_gate"]),
         table_row(group, "Random, same slow scans as the gate *",
                   exact_random_result(rows, regions, "quality_gate"), pixels, slow["quality_gate"],
-                  (seeds["min"], seeds["max"])),
+                  seeds, all_random_picks(rows, regions, "quality_gate")),
         table_row(group, "Always slow scan", policies["always_high"], pixels, slow["always_high"]),
     ]
     if "quality_gate_abstain" in policies:
@@ -104,7 +112,7 @@ def our_rows(folder, pixels, data_folder):
             continue  # nothing to choose, so no random or best-possible row
         seeds = random_seed_range(rows, regions, code)
         lines.append(table_row(group, "↳ random, same slow scans", exact_random_result(rows, regions, code),
-                               pixels, slow[code], (seeds["min"], seeds["max"])))
+                               pixels, slow[code], seeds, all_random_picks(rows, regions, code)))
         lines.append(table_row(group, "↳ best possible, same slow scans (uses the answers)",
                                best_possible_result(rows, regions, code), pixels, slow[code]))
     return lines
@@ -121,7 +129,18 @@ def cells(line, specimens):
     """The table cells of one line, in the order of the header."""
     result = line["result"]
     by_specimen = {entry["specimen"]: entry["mae_pp"] for entry in result["per_specimen"]}
-    seed_range = line["seed_range"]
+
+    # The three random-control cells: a dash on every row that is not a random row.
+    seeds = line["seeds"]
+    all_picks = line["all_picks"]
+    seeds_cell = "–"
+    all_picks_cell = "–"
+    better_cell = "–"
+    if seeds:
+        seeds_cell = f"{seeds['min']:.2f}–{seeds['max']:.2f} ({seeds['distinct_outcomes']})"
+    if all_picks:
+        all_picks_cell = f"{all_picks['min']:.2f}–{all_picks['max']:.2f}"
+        better_cell = f"{all_picks['better_than_own']} of {all_picks['count']}"
     return [
         line["name"],
         number(line["slow_scans"], 0),
@@ -132,7 +151,9 @@ def cells(line, specimens):
         number(result["wrong_stop_fraction_of_all"], 0, 100),
         number(result["wrong_stop_fraction_of_accepted"], 0, 100),
         number(result["iou"]),
-        f"{seed_range[0]:.2f}–{seed_range[1]:.2f}" if seed_range else "–",
+        seeds_cell,
+        all_picks_cell,
+        better_cell,
     ]
 
 
@@ -154,11 +175,26 @@ def main():
     lines += our_rows(common.ready_results_folder(OURS, args.data), pixels, args.data)
     lines.insert(0, table_row("Bar to beat", "Training-mean guess", training_mean, pixels, 0))
 
-    specimens = [entry["specimen"] for entry in training_mean["per_specimen"]]
+    # Check: the notes below say that the seeds range is narrower than the range of all
+    # possible picks. Stop if that is not true for a random row (for example with new data).
+    for line in lines:
+        seeds = line["seeds"]
+        all_picks = line["all_picks"]
+        if not seeds or not all_picks:
+            continue  # not a random row
+        if seeds["min"] < all_picks["min"] - 1e-9 or seeds["max"] > all_picks["max"] + 1e-9:
+            raise ValueError(f"{line['group']}, {line['name']}: a seed gives an MAE outside the range of all picks")
+        if seeds["min"] <= all_picks["min"] + 1e-9 and seeds["max"] >= all_picks["max"] - 1e-9:
+            raise ValueError(f"{line['group']}, {line['name']}: the seeds range is as wide as the range of all "
+                             "picks, so the note 'narrower' below the table is wrong. Reword the note.")
+
+    specimens =[entry["specimen"] for entry in training_mean["per_specimen"]]
     header = ["Policy", "Slow scans (of 12)", "Cost (µs/pixel)", "MAE (pp)",
               *[f"MAE {name}" for name in specimens], "Coverage (%)",
               "Wrong stops (% of all)", "Wrong stops (% of accepted)", "IoU",
-              f"Random: seeds {SEEDS[0]}-{SEEDS[-1]}, min–max MAE"]
+              f"Random: seeds {SEEDS[0]}-{SEEDS[-1]}, min–max MAE (different outcomes)",
+              "Random: all possible picks, min–max MAE",
+              "Random picks with a lower MAE than the choice in the row above"]
 
     # Markdown: a bold line starts every block.
     markdown = ["# Results: all methods and policies (each specimen held out in turn)", "",
@@ -177,8 +213,17 @@ def main():
         "the pixels: µs of beam time per pixel. Fast scan 0.3 or 0.5 µs, slow scan 10 µs.",
         "- Wrong stops: answers more than 5 pp off, as a share of all regions and of the regions that got an answer.",
         "- \\* and ↳ random rows: exact average over all random picks with the same number of slow scans per "
-        "held-out specimen (so wrong stops can be fractions of a region). The last column runs the starter's "
-        f"random procedure (budget_matched_random) for seeds {SEEDS[0]}-{SEEDS[-1]}, same seed in every fold.",
+        "held-out specimen (so wrong stops can be fractions of a region).",
+        f"- Random, seeds column: the starter's random procedure (budget_matched_random) for seeds {SEEDS[0]}-"
+        f"{SEEDS[-1]}, same seed in every fold. So the picks in the three specimens are tied together (with the "
+        "same number of slow scans in every specimen, it is the same position in each), and the "
+        f"{len(SEEDS)} seeds give only a few different outcomes (the number in brackets). Their range is "
+        "narrower than what random picks can really give.",
+        "- Random, all possible picks: every way to place the same number of slow scans in each held-out specimen "
+        "is tried by the script (for one slow scan per specimen: 4 × 4 × 4 = 64 picks). The columns give the lowest and the "
+        "highest MAE among them, and how many picks have a lower MAE than the choice in the row above "
+        "(the quality gate, the worry order or the trust rule). For our rows the lowest is the 'best possible' "
+        "row.",
         *[f"- {note}" for note in seed_notes],
         "- ↳ best possible rows: the same number of slow scans per held-out specimen, given to the regions where "
         "the slow scan lowers the error most. This needs the answers, so it is a ceiling, not a method.",

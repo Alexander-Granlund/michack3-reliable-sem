@@ -59,7 +59,7 @@ python scripts/plots_video_scene6.py    # our limits, the GitHub link, the credi
 | `examples.png` | `plots_examples.py` | What the trust rule decided on 3 held-out regions, fast scan on top, slow scan below: a warning light is on and the slow scan fixes the first guess (AsCast_Detail_Nital); both lights are calm and the fast answer is accepted (Q980_0h_WC_Overview_Vilella); the slow scan is bought but the answer is still 13 pp off (Q980_0h_WC_Overview_Nital; 87% of its wrongly added pixels are retained austenite, from the 7-class mask). Masks rebuilt and checked against `decisions.csv`. |
 | `regions.png`, `region_table.md` | `plots_regions.py` | All 12 regions: error with the fast and with the slow scan. Ring = the answer our trust rule or the starter's quality gate kept. It also shows the false alarms on Q980_9h_AC (slow scan bought for 3 regions whose fast answer was already within 5 pp). The table adds each method's risk score (ours: the worry score). |
 | `warnings.png`, `warnings_table.md` | `plots_warnings.py` | Alexander's two warning lights (nudge, step 5a; disagree, step 5c) against the real error of the first guess, and "accept the calmest regions first" for both lights and the worry score (max of both) vs best possible and random order. A diagnostic over all 12 regions. |
-| `results_table.md`, `results_table.csv` | `plots_results_table.py` | **The results table.** Every method and policy: slow scans, cost, MAE (all and per specimen), coverage, wrong stops (both denominators), IoU, and for each of our choices the random control (exact average and seeds 0-19) and the best possible choice. The CSV is for pasting into the report. |
+| `results_table.md`, `results_table.csv` | `plots_results_table.py` | **The results table.** Every method and policy: slow scans, cost, MAE (all and per specimen), coverage, wrong stops (both denominators), IoU, and for each of our choices the random control (exact average, seeds 0-19, the range of all possible random picks and how many of them beat the choice) and the best possible choice. The CSV is for pasting into the report. |
 | `trust_rule_decisions.md` | `plots_trust_rule.py` | Per region: both warning lights, the worry score and its rank, what each of our policies chose, the errors, and the trust rule's limits N and D per held-out specimen. |
 | `random_seeds_table.md` | `plots_random_seeds.py` | The starter's random control for seeds 0-19 and its exact average over all random picks, rebuilt from saved results. Checked: reproduces the benchmark's own seed exactly. |
 
@@ -85,7 +85,7 @@ The same colours on every picture: **blue fill** = what the computer calls carbi
 
 | File | Made by | Shows |
 |---|---|---|
-| `video_scene1.png` | `plots_video_scene1.py` | The title picture: "Fast first, slow if unsure", our names, "Chalmers · Student team · Problem 3.19", and the fast (0.3 µs) and the slow (10 µs) BSE photo of the same spot (the middle of Q980_0h_WC_Overview_Nital). The dwell times on the labels are read from `data/processed/index.json`. |
+| `video_scene1.png` | `plots_video_scene1.py` | The title picture: "Fast first, slow if unsure", our names, "Chalmers · Student team · Problem 3.19", and the fast (0.3 µs) and the slow (10 µs) BSE photo of the same spot (the middle of Q980_0h_WC_Overview_Nital). The two photos are not perfectly on top of each other, so the script measures the shift (it prints it: the slow photo sits 15 pixels lower and 4 further right) and cuts the slow photo at the matching place. The dwell times on the labels are read from `data/processed/index.json`. |
 | `video_scene2.png` | `plots_video_scene2.py` | Why it is hard: the fast BSE photo (Detail, Vilella) of each of the three samples, on the same gray scale, real carbide outlined. Text: guess the average 14.3 points off, starter code 15.7 and 20.1 points off (its two methods, Otsu and the fixed cut-off, both on the fast scan). |
 | `video_scene3.png` | `plots_video_scene3.py` | How we measure, on Q980_9h_AC_Detail_Vilella: fast photo → blurred → dark = carbide (Alexander's step 2). Text: fast photo, darkness, 10 points off; slow photo, darkness + smoothness, 4.5 points off. |
 | `video_scene4.png` | `plots_video_scene4.py` | Knowing when to worry, on AsCast_Detail_Nital: the starter's answer on the fast photo (51 points off, its risk score 0), our two warning lights (nudge calm, disagree alarm), and our answer on the slow photo (48 → 2 points off). These are the numbers of one region, the same as in `region_table.md`. |
@@ -103,6 +103,13 @@ The same colours on every picture: **blue fill** = what the computer calls carbi
   the range over seeds 0-19 with the starter's own procedure (`budget_matched_random`,
   docs/evaluation.md point 10). The starter is shown the same way; its single benchmark seed (17)
   is in the tables. Both are computed from the rows by `plots_random_seeds.py`.
+  **The seeds range is narrower than the real range of random picks.** The starter's procedure uses
+  the same seed in every fold, so the picks in the three specimens are tied together and the 20
+  seeds give only 4 to 6 different outcomes. `results_table.md` therefore also covers ALL possible
+  random picks (64 ways to give one slow scan per specimen): it gives their lowest and highest MAE,
+  and how many of them have a lower MAE than the choice they are compared with. The band and the
+  bars in `tradeoff.png`, and the seeds columns of `tradeoff_table.md` and
+  `trust_rule_decisions.md`, still show the seeds range.
 - **Best possible**: the same number of slow scans per held-out specimen, given to the regions where
   the slow scan lowers the error most. It needs the answers, so it is a ceiling, not a method.
 - **Worry order vs trust rule**: the worry order ranks the 4 regions of a specimen together
