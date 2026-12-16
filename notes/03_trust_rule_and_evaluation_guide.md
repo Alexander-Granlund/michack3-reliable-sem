@@ -109,7 +109,38 @@ All of these are **physics-grounded, beginner-friendly, zero-ML (or 1-threshold)
 
 ---
 
-## 5. Step-by-Step Sanity Checklist Before Claiming a Result
+## 5. Live Step 5b Physics Brief: Solving the "Confident Error" & Post-Upgrade Abstention
+
+*(Added Wed afternoon after Alex's Step 2 / Step 3 / Step 5a commits and Worker 2's `figures/examples.png` audit.)*
+
+### A. Why Step 5a's nudge test gets fooled on `AsCast_Detail_Nital` (`2.6 pp` warning vs. `48.4 pp` real error)
+In `scripts/trust_nudge.py`, nudging `otsu(blurred)` by `±0.04` catches ambiguous, flat-valley histograms (`Q980_0h_WC_Overview_Nital`: `24.1 pp` warning) while staying calm on clean splits (`Q980_9h_AC_Overview_Nital`: `3.5 pp`).
+However, on `AsCast_Detail_Nital`, **thick pitch-black etched boundary trenches** survive `blur = 8` and sit far below both the gray carbides and the bright matrix. Because the gap between `black trenches (13.7%)` and `everything else (86.3%)` is wide and empty, nudging the cut-off by `±0.04` barely changes the pixel count (`2.6 pp` warning — the exact same blind spot that gave the starter gate `0.0 pp` risk!).
+
+### B. Three label-free, physics-grounded "second warning lights" for Alex to test on `bse_low`
+Every idea below is a **hypothesis to test strictly on training folds** (never tuned on held-out labels!):
+
+1. **Mask thinness / "hollow-ring" check (zero extra scan cost):**
+   - Look at the top-middle panel of `figures/examples.png`: the Step 2 mask on `AsCast_Detail_Nital` (`13.7%`) consists almost entirely of **thin hollow outlines** wrapping around the grains, with nearly zero solid interior.
+   - Physically, eutectic $M_7C_3$ carbides are **solid monolithic grains**, not hollow 1D outlines.
+   - **How to test:** Measure the fraction of predicted carbide pixels that vanish after a small morphological erosion (`scipy.ndimage.binary_erosion`, e.g. 5–10 px), or the ratio of mask boundary pixels to total mask area. Hollow trench rings lose nearly 100% of their area under erosion, whereas solid carbides keep their interior. *(Check Overview vs. Detail carefully because of the ~5.4× physical scale jump!)*
+
+2. **"Hidden second split" in the above-threshold pixels (3-population / multi-Otsu check, zero extra scan cost):**
+   - In `AsCast_Detail_Nital`, 2-class Otsu splits `black trenches (13.7%)` vs. `gray carbides + bright matrix (86.3%)`. That means the **bright 86.3% side still contains two separate peaks** (carbides and matrix)!
+   - **How to test:** Take only the pixels *above* the first Otsu cut-off (`blurred[blurred >= cut_off]`) and measure Otsu's built-in separability $\eta = \sigma_B^2 / \sigma_T^2$ [Otsu, 1979] (or the brightness spread / second-Otsu gap) on those remaining pixels. When the first cut-off truly separated carbide from matrix, the remaining matrix is roughly unimodal (low $\eta_{\text{above}}$); when black trenches hijacked the first cut-off, the remaining pixels split cleanly into two peaks (high $\eta_{\text{above}}$)!
+
+3. **Caution on fast-scan `|darkness - dark_smooth|` disagreement + optional cheap `se_low` check:**
+   - **Watch out for `|step2 - step3|` on `bse_low` (Worker 2's suggestion in `DECISIONS.md`):** On `AsCast_Detail_Nital`, `step 2` (`13.7%`) and `step 3` (`47.3%`) disagree strongly (`33.6 pp`), which catches the trench hijack — **however**, remember that `step 3` on noisy fast scans also breaks on all four `Q980_9h_AC` regions (`15.0–27.4 pp` error, whereas `step 2` was already `1.0–5.6 pp` accurate!). Check on all 12 regions whether fast `|step2 - step3|` triggers false alarms on `Q980_9h_AC`, forcing unnecessary expensive `bse_high` upgrades.
+   - **Cheap `se_low` alternative (`0.3–0.5 µs/px`, 20–33× cheaper than `bse_high`):** Physically, etched boundary trenches are dark in BSE (shadowing) yet **bright white in SE** (topographic edge effect [Goldstein et al., 2018]), whereas carbide interiors are smooth medium-gray in SE. Checking whether the predicted dark-BSE pixels are unusually bright in `se_low` is a direct physical trench detector.
+
+### C. Stage 2 (After acquiring `bse_high`): Physics-backed ideas for when to **Abstain**
+Remember: never reuse the stale `bse_low` risk score after paying for `bse_high`! Re-check confidence **on `bse_high`** to catch the remaining hard austenite regions (`Q980_0h_WC_Overview_Nital`: 13.0 pp miss, 86.9% retained austenite; `AsCast_Detail_Vilella`: 10.6 pp miss, 64.6% austenite):
+1. **Nudge test on Step 3's `mix` score (`otsu(mix) ± nudge` on `bse_high`):** Smooth austenite sits *in between* dark-smooth carbides and bright-rough martensite, crowding the valley around `otsu(mix)` — so nudging the `mix` threshold should cause a larger swing on austenite-heavy regions.
+2. **Darkness-vs.-Smoothness weight sensitivity on `bse_high` (`|guess(w=0.75) - guess(w=0.25)|`):** True eutectic carbides are **both** dark and smooth, so shifting weight between darkness and smoothness barely moves them. Confounding **austenite** is *smooth but brighter*, whereas **etched matrix pits / secondary carbides** are *darker but rough* — so varying `darkness_weight` on `bse_high` directly measures whether the two physical cues agree (at **zero** extra scan cost, using scores `measure_dark_smooth.py` already computes!).
+
+---
+
+## 6. Step-by-Step Sanity Checklist Before Claiming a Result
 
 When Alex runs any new measurement or trust-rule experiment, check these 6 questions before writing the result into `DECISIONS.md`:
 
@@ -122,7 +153,7 @@ When Alex runs any new measurement or trust-rule experiment, check these 6 quest
 
 ---
 
-## 6. References
+## 7. References
 - N. Otsu, *A Threshold Selection Method from Gray-Level Histograms*, IEEE Transactions on Systems, Man, and Cybernetics, 9(1), 62–66 (1979).
 - C. K. Chow, *An optimum character recognition system using decision functions*, IRE Transactions on Electronic Computers, EC-6(4), 247–254 (1957).
 - Y. Geifman and R. El-Yaniv, *Selective Classification for Deep Neural Networks*, NeurIPS (2017); *SelectiveNet: A Deep Neural Network with an Integrated Reject Option*, ICML (2019).

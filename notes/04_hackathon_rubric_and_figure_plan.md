@@ -5,15 +5,22 @@
 
 ---
 
-## 1. Official MicHack3 Deliverables & Deadline
+## 1. Official MicHack3 Deliverables, Tags & Deadlines
 
-Source: [Microscopy Hackathon 3 (`kaliningroup.github.io/mic_hackathon_3`)](https://kaliningroup.github.io/mic_hackathon_3/) and [TEAM.md](../TEAM.md).
+Sources: [kaliningroup.github.io/mic_hackathon_3/submissions](https://kaliningroup.github.io/mic_hackathon_3/submissions/), [KalininGroup/mic_hackathon_3 (`submission.md`)](https://github.com/KalininGroup/mic_hackathon_3/blob/main/submission.md), [awards](https://kaliningroup.github.io/mic_hackathon_3/awards/), [Constructor Challenge Award Terms](https://constructorlabs.org/constructor-challenge-award-terms/), [Chalmers calendar](https://www.chalmers.se/en/current/calendar/hackathon-machine-learning-for-microscopy/), and [TEAM.md](../TEAM.md).
 
-- **Hard deadline:** Friday, Dec 18, 05:59 Swedish time (team target: **finish Thursday Dec 17 evening**).
-- **Required submissions:**
-  1. **Open-source code repository** (GitHub link — runnable, clean, properly citing the starter repo & dataset).
-  2. **1–2 page written summary** (Google Docs preferred — concise scientific report with error–cost–coverage plot, concrete visual examples, and honest limits).
-  3. **~2-minute video** explaining the problem, physics-guided approach, key results, and limitations.
+- **Global hard submission deadline:** **Thu Dec 17, 2026 at 23:59 EST = Fri Dec 18, 2026 at 05:59 Swedish time (CET)**.
+- **Chalmers local site schedule (`Physics Origo, F-6144 / F-6145`):** Local event runs through **Thu Dec 17, 17:00 CET** (check locally/in Slack whether Chalmers has a short local closing wrap-up/pitch on Thursday afternoon — our 2–3 min video deck can double directly as local slides!).
+- **How judging works:** Asynchronous jury judging (**Dec 18, 2026 – Jan 2027**, winners announced ~2–3 weeks later in Jan 2027). There is **no global live pitch** and **no separate slide upload**—judges score purely from **one submission form per team** at [kaliningroup.github.io/mic_hackathon_3/submissions](https://kaliningroup.github.io/mic_hackathon_3/submissions/) containing **3 public links** (every link must be Public / *"Anyone with the link can view"*, no login/paywall):
+  1. **Code Repository Link:** Public GitHub/GitLab repo (or Colab) — runnable, open-source, crediting starter repo & dataset.
+  2. **Video Pitch Link:** **YouTube (Public or Unlisted), 2–3 minutes max** (*Agenda*: ~2-minute video). Any slides live inside this video!
+  3. **Documentation / Write-Up Link:** **Google Docs (preferred) or PDF, 2 pages max**, set to *"Anyone with the link can view"*.
+- **Key form fields & awards not to miss:**
+  - **Problem number:** `3.19`
+  - **Modality tags:** Check **`SEM/TEM/STEM`** AND **`Student team*`** (eligible for the **MSA Student Council Best Student Team Award**: \$500 + MSA 2027 Pre-Meeting Congress student registration, in addition to overall/SEM/AI prizes like Quantum Design, Covalent, JEOL, Theia Scientific, etc.).
+  - **Participation site:** Chalmers University of Technology (Gothenburg, Sweden).
+  - **Integrity agreement:** Confirm all submitted materials are open/public, external code/datasets/models are attributed, and any pre-hackathon material is explicitly disclosed in documentation.
+- **Format lesson from 2025 winners ([mic_hackathon_2/submissions](https://kaliningroup.github.io/mic_hackathon_2/submissions/)):** Top entries format their ≤2-page Google Doc like a crisp **2-page scientific mini-paper** (Title, Team/Affiliation, Abstract, numbered Methods/Results/Discussion + clean embedded figures), while using the **2–3 min YouTube video** for high-impact visual storytelling (5–6 clean visual slides + calm voiceover, *not* reading the doc aloud).
 
 ---
 
