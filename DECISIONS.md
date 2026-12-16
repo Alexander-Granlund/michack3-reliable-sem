@@ -367,3 +367,23 @@ The rule decides region by region (sequential, not a batch ranking).
   AsCast_Detail_Vilella got worse with the slow photo (0.1 → 10.6, smooth austenite); only 3 specimens, so numbers are shaky.
 - Still to do (from Worker 3's notes/03): sweep several budgets for a curve, report wrong-stop rate (accepted with error > 5 pp),
   add "give up" (abstain), and write results in the starter format so Worker 2's figures pick them up.
+
+## 2026-12-16: "Give up" (abstain): honest negative result (Worker 1, step 7)
+
+**Question:** after the slow photo there is no better photo to buy. Can we tell when the slow answer is still wrong, and give up instead?
+
+- 7a (`scripts/trust_after_slow.py`): two candidate lights on the slow photo, (1) darkness-only vs darkness+smoothness,
+  (2) how far the slow answer moved from the fast guess. **Neither works.** The top warning is AsCast_Detail_Nital (50.6 pp)
+  whose slow answer is excellent (2.1 pp off): the disagreement comes from darkness-only being wrong. The two truly bad slow
+  answers (AsCast_Detail_Vilella 10.6, Q980_0h_WC_Overview_Nital 13.0) get medium warnings (10.6, 9.4), like good regions (10.9, 10.4).
+  Lesson: a disagreement says *something* is wrong, not *which* method. Before the slow photo that is fine (buy the better photo either way);
+  after it, acting on it would throw away good answers.
+- 7b (`scripts/check_austenite_se.py`, uses the 7-class masks, diagnostic only): our bad slow answers count smooth austenite as carbide.
+  In **Q980_0h_WC**, austenite is clearly brighter than carbide in SE (e.g. Overview_Nital se_low 0.57 vs 0.34, se_high 0.56 vs 0.22),
+  more than in BSE. In **AsCast**, BSE already separates them (austenite 0.67-0.88 vs carbide 0.38-0.65); SE barely does and in
+  AsCast_Detail_Vilella reverses. The AsCast_Detail_Vilella mistake comes from smoothness overruling darkness.
+
+**Decision (Alexander, Dec 16): no give-up rule.** An SE light would target one region per sample and could not be fairly tested
+with 3 specimens (high overfitting risk). Our method therefore always reports a number (coverage 100%); decisions are only
+accept vs buy the slow photo. Known blind spot for the write-up: **smooth austenite looks like carbide to the smoothness clue**;
+SE contrast is a promising but untested fix for Q980_0h_WC-like material.
