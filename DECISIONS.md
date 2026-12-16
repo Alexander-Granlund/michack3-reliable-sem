@@ -267,3 +267,24 @@ the starter-only version is `--results results/public results/public_otsu`. How-
   Q980_0h_WC_Overview_Nital (13.0); the second is also the hardest region for step 2 (23.7 / 22.4) and starter Otsu (27.0 / 27.0).
 - So the Dec 15 idea "fast BSE with darkness; when unsure, ask for slow BSE and use darkness + smoothness" matches these
   numbers. Not tested as a policy yet: it needs a label-free "unsure" signal, chosen on training specimens only.
+
+## 2026-12-16: Our measurement, rebuilt step by step (Worker 1)
+
+Rebuilt the exploratory results from Dec 15 in two small beginner-style scripts; numbers match the preview exactly.
+Fair test: settings picked on 2 specimens, tested on the 3rd; MAE averaged per specimen, then over the 3.
+
+| Method | Fast BSE (`bse_low`) | Slow BSE (`bse_high`) |
+|---|---:|---:|
+| Bar to beat: training-mean guess | 14.26 | 14.26 |
+| Darkness only: blur + Otsu (`scripts/measure_darkness.py`) | **9.95** | 9.42 |
+| Darkness + smoothness ranks (`scripts/measure_dark_smooth.py`) | 11.37 | **4.52** |
+
+- Darkness only: the best blur was always 8, the largest allowed (larger is untested). Biggest misses: AsCast_Detail_Nital 48.4 pp
+  (black etched outlines; Otsu splits the wrong way), Q980_0h_WC_Overview_Nital 23.7 pp.
+- Darkness + smoothness on slow BSE fixes AsCast_Detail_Nital (2.1 pp off). Its two largest misses (Q980_0h_WC_Overview_Nital 13.0,
+  AsCast_Detail_Vilella 10.6) are regions with smooth austenite, which smoothness confuses with carbide (Worker 3, notes/02).
+- On fast BSE, speckle makes carbide and matrix look equally grainy, so smoothness hurts (worst in the 0.3 µs Nital scans).
+
+**Decision (Alexander, Dec 16): "fast first, slow if unsure."**
+First guess = fast BSE + darkness only (cheap). When the trust rule is unsure, request slow BSE and measure with
+darkness + smoothness (about 20-33x the scan time per pixel). Next: build the trust rule that decides when to be "unsure".
