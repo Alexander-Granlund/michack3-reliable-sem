@@ -97,9 +97,12 @@ def result_of_rule(infos, n_limit, d_limit):
     return np.mean(errors), slow_count
 
 
-def choose_limits(training_infos):
-    """Try every (N, D) pair on training regions; keep the best one within the budget."""
-    max_slow = MAX_SLOW_SHARE * len(training_infos)
+def choose_limits(training_infos, max_slow_share=MAX_SLOW_SHARE):
+    """Try every (N, D) pair on training regions; keep the best one within the budget.
+
+    max_slow_share: the largest share of training regions allowed to get a slow photo.
+    """
+    max_slow = max_slow_share * len(training_infos)
     best = None  # (error, slow_count, N, D)
     for n_limit in N_CHOICES:
         for d_limit in D_CHOICES:
