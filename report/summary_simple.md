@@ -26,7 +26,7 @@ Every setting below is chosen on the two training specimens only.
 
 *Slow measurement.* On the slow photo we add a second clue: carbide is smooth, while the metal is grainy. For every pixel we score darkness and smoothness, turn each score into a rank within the photo (0 = lowest, 1 = highest), mix the two ranks, and split the mix with Otsu. On fast photos the noise makes everything look grainy, so we use smoothness only on slow photos.
 
-*Two warning lights,* computed from the fast photo alone. **Nudge:** move the cut-off a little (±0.04). If the carbide amount jumps, the split is shaky. **Disagree:** measure the fast photo with both methods. A big difference means one of them is wrong. The two lights catch different failures, so the **worry score** is the larger of the two.
+*Two warning lights,* computed from the fast photo alone. **Nudge:** move the cut-off a little (±0.04). If the carbide amount jumps, the split is shaky. The starter's quality gate uses the same ±0.04 idea, mixed with two other inputs. We use it on the blurred photo, directly as a warning. **Disagree:** measure the fast photo with both methods. A big difference means one of them is wrong. The two lights catch different failures, so the **worry score** is the larger of the two.
 
 *Deciding.* **Worry order:** each specimen buys the slow photo for its k most worrying regions (k = 1, 2, 3). **Trust rule:** decide one region at a time, and buy the slow photo if nudge > N or disagree > D. N and D are chosen on training, allowing at most half of the regions to be upgraded. Our method always reports a number. It never gives up.
 
