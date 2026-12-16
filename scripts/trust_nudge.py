@@ -13,6 +13,10 @@ We print the warning next to the real error, sorted by warning, so we can see
 whether a high warning goes together with a big error.
 The real error is only used to CHECK the warning light, never to compute it.
 
+Credit: the starter's quality gate has the same idea as one of its three inputs
+("stability" in src/reliable_sem/core.py, also +/- 0.04). Ours differs in two ways:
+we blur the photo first, and we use the number directly as a warning in pp.
+
 Run from the repository root:
     python scripts/trust_nudge.py
 """
