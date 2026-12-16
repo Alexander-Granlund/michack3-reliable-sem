@@ -438,3 +438,35 @@ SE contrast is a promising but untested fix for Q980_0h_WC-like material.
   (exact average over all random picks, so no seeds needed) is in `results/trust_rule/budget_curve.csv`
   from `python scripts/trust_budget_curve.py`: columns slow_photos, worry_order_mae_pp, random_mae_pp, perfect_mae_pp.
   That table is the natural "error vs cost" curve: our worry order vs random vs perfect hindsight.
+
+## 2026-12-16 (afternoon): Worker 2, figures and results table follow steps 8b and 9
+
+- The figures read the step 9 policies (`trust_rule`, `worry_top1-3`, `always_low/high`). `scripts/plots_trust_rule.py` recomputes
+  them with Alexander's functions, adds IoU (rebuilt masks) and per-region details (`results/trust_rule_full/decisions.csv`), and
+  stops if a row differs from `results/trust_rule/roi_results.csv` or the curve from `budget_curve.csv`. Checked: identical.
+- Random control everywhere = exact average (same as `budget_curve.csv`) plus the starter's own procedure for seeds 0-19,
+  computed from the rows, so `--results results/trust_rule` works as well (no IoU then).
+
+| Policy | Slow photos | MAE | Random, exact average | Random, seeds 0-19 (min-max) | Best possible (uses answers) |
+|---|---:|---:|---:|---:|---:|
+| worry_top1 | 3 / 12 | 5.29 | 8.59 | 5.97-10.24 | 4.96 |
+| worry_top2 | 6 / 12 | 4.61 | 7.24 | 4.99-9.26 | 3.73 |
+| trust_rule | 7 / 12 | 6.03 | 7.61 | 5.05-9.71 | 4.55 |
+| worry_top3 | 9 / 12 | 4.81 | 5.88 | 4.24-8.50 | 3.24 |
+
+- worry_top1 and worry_top2 beat even the luckiest of the 20 random seeds; worry_top3 and the trust rule beat the random
+  average but not every seed. With 3 specimens, write "better than random on average", not "always".
+- The trust rule spends its slow photos unevenly (2 / 1 / 4 per specimen). It buys all 4 Q980_9h_AC regions although 3 of their
+  4 fast answers were already within 5 pp (that specimen only goes 3.38 → 3.21 pp): disagree is high there because step 3 on
+  the fast photo is far off for this specimen (MAE 21.23 pp), not because the first guess is. In AsCast it buys
+  AsCast_Detail_Vilella (nudge 9.8 > N = 7.5; error 0.1 → 10.6) and keeps AsCast_Overview_Vilella fast (disagree 15.0 ≤ D = 25;
+  10.1, slow would be 2.9). That one swap is the whole gap between 6.03 and the best possible 4.55 with the same 7 photos.
+- The worry score orders the 12 regions better than either light alone: rank agreement with the real error +0.31, against
+  +0.14 for nudge and for disagree (`figures/warnings_table.md`).
+- IoU: darkness only has a higher IoU (0.70 fast, 0.72 slow) than darkness + smoothness on the slow photo (0.66), despite a
+  much larger MAE (9.95 / 9.42 vs 4.52). The area-fraction error forgives errors that cancel out; one sentence for the limits.
+- Starter: the Otsu quality gate (15.09) is no better than random (15.04, seeds 14.43-15.62); the fitted-threshold gate (22.35)
+  is worse than every random seed (19.26-21.77).
+- Updated: `tradeoff.png` (worry order and trust rule vs random with the seed band; best possible is in the tables only, the
+  chart has no room for it), `regions.png` (ring = trust rule), `examples.png` (same three stories), `warnings.png` (+ worry
+  curve). New: `results_table.md` / `.csv` (one table for the report) and `trust_rule_decisions.md`. Run order in `figures/README.md`.
