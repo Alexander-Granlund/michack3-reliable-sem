@@ -473,58 +473,95 @@ SE contrast is a promising but untested fix for Q980_0h_WC-like material.
 
 ## 2026-12-16 (late afternoon): Worker 2, SE fix for the austenite blind spot (TASK_SE_FIX.md)
 
-Question: does the slow SE photo (`se_high`) fix step 3's austenite blind spot when tested fairly? Fair test as in step 3: one
-specimen hidden, every setting picked on the other two, same 12 slow BSE photos. Only new files: `scripts/se_fix_third_clue.py`
-(idea 1), `scripts/se_fix_veto.py` (idea 2), `scripts/se_fix_veto_check.py` (controls and pixel check). Results in `results/se_fix/`.
-All three scripts reproduce step 3 exactly (5.05 / 5.31 / 3.21) with Alexander's functions before adding anything.
+Revised 17:00 after an independent review. No number in the first version (commit cd0a592) was wrong, but two sentences were:
+"all three specimens better" and "the gain is mostly a smaller answer". Both are corrected here, and a stress test is added.
+
+Question: does the SE photo fix step 3's austenite blind spot when tested fairly? Fair test as in step 3: one specimen hidden,
+every setting picked on the other two, same 12 slow BSE photos. The SE photo is the slow `se_high` unless a line says fast `se_low`.
+
+**Short answer: no fix we can trust.** Idea 1 (SE as a third clue) gives no fair gain, and the honest trap happened: with
+Q980_0h_WC hidden, the other two specimens pick "no SE". Idea 2 (SE veto) does lower the fair error in the test as specified
+(4.52 → 3.06), but part of that is a changed blur, the gain is gone when one training region is removed (4.89), and only in
+Q980_0h_WC_Overview_Nital does the veto really erase austenite (13.0 → 6.1 pp off, still above 5).
 
 | Method (fair test, MAE in pp) | AsCast | Q980_0h_WC | Q980_9h_AC | Average |
 |---|---:|---:|---:|---:|
 | Step 3 (slow BSE, no SE) | 5.05 | 5.31 | 3.21 | 4.52 |
 | Idea 1: SE darkness as a third clue, share picked on training | 6.44 | 5.31 | 3.21 | 4.99 |
-| Idea 2: SE veto, share picked on training | 3.21 | 3.40 | 2.56 | 3.06 |
+| Idea 2: SE veto; blur, darkness weight and veto share picked together on training | 3.21 | 3.40 | 2.56 | 3.06 |
+| Idea 2, but step 3's blur and weight kept, only the veto share picked on training | 3.21 | 5.20 | 3.12 | 3.84 |
+| Idea 2 with the fast SE photo (`se_low`), picked together | 3.62 | 3.68 | 2.40 | 3.23 |
+| Idea 2 with the fast SE photo, step 3's blur and weight kept | 3.62 | 5.16 | 3.09 | 3.96 |
 | Control A: the same veto from the BSE photo itself (no SE photo) | 9.23 | 4.94 | 3.21 | 5.79 |
 | Control B: blind shrink of step 3's answer (no pixel looked at) | 3.06 | 5.69 | 3.21 | 3.99 |
 
-| Problem region (pp off) | Step 3 | Idea 1 | Idea 2 |
-|---|---:|---:|---:|
-| Q980_0h_WC_Overview_Nital | 13.0 | 13.0 | 6.1 |
-| AsCast_Detail_Vilella | 10.6 | 4.2 | 0.9 |
+| Problem region (pp off) | Step 3 | Idea 1 | Idea 2 (picked together) | Idea 2, fast SE |
+|---|---:|---:|---:|---:|
+| Q980_0h_WC_Overview_Nital | 13.0 | 13.0 | 6.1 | 6.6 |
+| AsCast_Detail_Vilella | 10.6 | 4.2 | 0.9 | 2.0 |
 
-- **Idea 1 does not help (4.99 vs 4.52).** Mix = (1 - share) x step 3's mix + share x SE darkness rank. The honest trap happened:
-  with Q980_0h_WC hidden, AsCast + Q980_9h_AC pick share 0, so its worst region stays at 13.0. With AsCast hidden, the Q980 pair
-  picks share 0.25: AsCast_Detail_Vilella improves (10.6 → 4.2) but AsCast_Detail_Nital breaks (2.1 → 13.8). Forcing share 0.25
-  helps Q980_0h_WC (3.92) and wrecks Q980_9h_AC (9.70). NOT FAIR: even one setting picked with all 12 answers chooses share 0.
-- **Idea 2 lowers the fair error (4.52 → 3.06), all three specimens better.** Veto = erase from step 3's carbide map the
-  brightest X% pixels of the SE photo. Training picks X = 30-40%. Forced X = 10 / 20 / 30 / 40 / 50% gives
-  4.10 / 3.75 / 2.92 / 2.95 / 4.83. No trap here: every pair of training specimens wants a veto. NOT FAIR: one setting picked
-  with all 12 answers also takes X = 30% (2.92).
-- **But only one of the two problem regions is a real austenite fix.** Pixel check, uses the answer masks and the 7-class masks
-  to describe what the veto erased; no setting is picked with them:
+### Details
 
-| Region | Austenite counted as carbide, % of photo, before → after veto | Erased by the veto: not carbide / true carbide, % of photo | IoU, step 3 → veto |
+- **Idea 1 (`scripts/se_fix_third_clue.py`): no gain, 4.99 vs 4.52.** Mix = (1 - share) x step 3's mix + share x SE darkness
+  rank. With Q980_0h_WC hidden, AsCast + Q980_9h_AC pick share 0, so its worst region stays at 13.0. With AsCast hidden, the
+  Q980 pair picks share 0.25: AsCast_Detail_Vilella improves (10.6 → 4.2) but AsCast_Detail_Nital breaks (2.1 → 13.8). Forcing
+  share 0.25 helps Q980_0h_WC (3.92) and wrecks Q980_9h_AC (9.70). NOT FAIR: even one setting picked with all 12 answers
+  chooses share 0. With the fast SE photo every fold picks share 0, so the result is step 3 itself (4.52).
+- **Idea 2 (`scripts/se_fix_veto.py`): 4.52 → 3.06 in the test as specified.** Veto = erase from the carbide map the brightest
+  X% pixels of the SE photo. Training picks X = 30-40%. Forced X = 10 / 20 / 30 / 40 / 50% gives 4.10 / 3.75 / 2.92 / 2.95 / 4.83,
+  so 50% is already worse than step 3. NOT FAIR: one setting picked with all 12 answers also takes X = 30% (2.92).
+- **What the 3.06 is made of (`scripts/se_fix_veto_robust.py`, part 1).** In two folds the training specimens also move the blur
+  from 4 (step 3) to 2. With the veto's blur and weight but the veto switched off, the specimens are 5.05 / 4.96 / 2.33 = 4.11
+  (a look, not a fair pick). So about 0.4 pp of the gain is the blur and about 1.0 pp is the erasing: AsCast 5.05 → 3.21,
+  Q980_0h_WC 4.96 → 3.40, and Q980_9h_AC 2.33 → 2.56, slightly WORSE (it has no austenite). With step 3's own blur and weight
+  kept and only the veto share picked on training (the veto as the brief words it) the result is 3.84, and there the honest
+  trap closes: with Q980_0h_WC hidden, training picks only X = 10% and Q980_0h_WC_Overview_Nital stays at 11.1.
+- **The 3.06 is not stable (parts 2 and 3).**
+  - One training region missing, in all 8 ways, settings picked on the other 7: the veto gives AsCast 3.21 to 10.36 (average
+    7.44), Q980_0h_WC 3.05 to 5.20 (4.65), Q980_9h_AC 2.56 to 2.59 (2.58). Average 4.89, against 4.51 for step 3 treated the same
+    way. Fast SE photo: 4.50 against 4.51.
+  - SE photo put in the wrong place (upside down, mirrored, shifted 50 px; 7 ways), same fair test: 3.06 to 4.97, middle one
+    4.14. One wrong place also gives 3.06 and another 3.19. Wrong places at least as good as the real photo: AsCast 2 of 7,
+    Q980_9h_AC 5 of 7, Q980_0h_WC 0 of 7 (best 4.23, real 3.40). So only the Q980_0h_WC gain needs the SE photo to lie where it
+    belongs. In the other two specimens a photo in the wrong place does as well.
+- **Which pixels the veto erases (`scripts/se_fix_veto_check.py`).** Uses the answer masks and the 7-class masks to describe
+  only; no setting is picked with them. "Veto off" = the map with the veto's own blur and weight before anything is erased
+  (for Q980_0h_WC that is blur 2; step 3's own map there has blur 4, 13.9% austenite and IoU 0.50).
+
+| Region | Austenite counted as carbide, % of photo, veto off → on | Erased: not carbide / true carbide, % of photo | IoU, veto off → on |
 |---|---|---|---|
-| Q980_0h_WC_Overview_Nital | 14.1 → 6.5 | 7.8 / 0.2 | 0.50 → 0.61 |
+| Q980_0h_WC_Overview_Nital | 14.1 → 6.5 | 7.8 / 0.2 | 0.49 → 0.61 |
 | AsCast_Detail_Vilella | 11.4 → 10.9 | 1.9 / 9.7 | 0.61 → 0.47 |
 
-- Reading that table: in Q980_0h_WC_Overview_Nital the veto erases wrongly added austenite and almost no carbide (the error is
-  still 6.1, above 5). In AsCast_Detail_Vilella it erases true carbide and leaves the austenite, so the area is right because
-  two mistakes cancel (fits step 7b: SE does not separate austenite from carbide in AsCast). Over all 12 regions the IoU does
-  not improve (0.66 → 0.64), and 2 of 12 answers are still more than 5 pp off (before 10.6 and 13.0; after 6.1 and a new one,
-  AsCast_Detail_Nital 2.1 → 9.1).
-- Why the average still drops: step 3 guesses too much in 8 of 12 regions, and a veto can only make the answer smaller.
-  Control B shows it: making step 3's answer smaller without looking at any pixel gives 3.99, and in AsCast (3.06) it is as good
-  as the SE veto (3.21). The SE photo clearly adds something beyond shrinking in Q980_0h_WC (3.40 vs 5.69); in Q980_9h_AC the
-  change is small (2.56 vs 3.21) and comes with no better IoU.
-- Control A: the BSE veto removes almost all austenite counted as carbide in AsCast (AsCast_Overview_Nital 15.7 → 0.6% of the
-  photo, IoU 0.49 → 0.66), yet the area error gets worse (4.6 → 10.9). So step 3's AsCast area numbers also lean on mistakes
-  that cancel (austenite added, carbide missed elsewhere). Worth one sentence in the limits.
-- Caveats: 3 specimens. Two ideas were tried and one came out positive. The veto was run once as first written (shares 0-50%
-  fixed before the first run); nothing was tuned afterwards. The veto needs the slow SE photo on top of the slow BSE photo; in
-  `data/processed/index.json` they are two files with `dwell_s` 1e-05 each, and whether that costs a second scan is not checked.
-  `se_low` is not tested.
-- **For Worker 1 to decide.** Facts: the veto passes the fair test on the area number (3.06), but the gain is mostly a smaller
-  answer, not a fixed blind spot. Suggestion from Worker 2's Claude: keep it out of the trust rule tonight and write it up as a
-  tested idea ("SE as a third clue: no gain. SE veto: lower area error, real austenite fix only in Q980_0h_WC_Overview_Nital").
-- Run from the repository root, about 2 minutes each: `python scripts/se_fix_third_clue.py`, `python scripts/se_fix_veto.py`,
-  `python scripts/se_fix_veto_check.py`.
+- Reading that table: Q980_0h_WC_Overview_Nital is a clear fix (about half of the wrongly counted austenite erased, almost no
+  carbide). AsCast_Detail_Vilella is not: the veto erases true carbide and leaves the austenite, so the area is right because
+  two mistakes cancel (fits step 7b: in this region the SE contrast is reversed). Other regions with much austenite:
+  AsCast_Overview_Vilella is a partial fix (15.3 → 11.6; erased 3.8 / 0.4), AsCast_Overview_Nital is not (15.7 → 14.5; erased
+  2.7 / 3.3). IoU with the same blur, veto off → on: all 12 regions 0.64 → 0.64, AsCast 0.56 → 0.51, Q980_0h_WC 0.74 → 0.77,
+  Q980_9h_AC 0.63 → 0.64. Answers more than 5 pp off: 2 of 12 before (10.6 and 13.0) and 2 of 12 after (6.1 and a new one,
+  AsCast_Detail_Nital 2.1 → 9.1), so the worst answer goes from 13.0 to 9.1.
+- **Controls.** B: making step 3's answer smaller without looking at any pixel gives 3.99. That is about a third of the veto's
+  gain (0.53 of 1.46 pp), all of it in AsCast (3.06, as good as the SE veto's 3.21); in Q980_0h_WC it is worse than step 3
+  (5.69). A: the BSE veto removes almost all austenite counted as carbide in AsCast (AsCast_Overview_Nital 15.7 → 0.6% of the
+  photo; AsCast IoU 0.56 → 0.65), yet the area error gets worse (AsCast_Overview_Nital 4.6 → 10.9; AsCast 9.23).
+- **Side finding: step 3's area numbers lean on mistakes that cancel.** In the two AsCast overviews step 3 wrongly adds 17.3%
+  and 15.6% of the photo (austenite: 15.7% and 15.3%) and misses 12.7% and 12.8% real carbide, yet lands 4.6 and 2.9 pp off.
+  The Q980_9h_AC overviews do the same without austenite (add 3.6%, miss 7.7% and 6.3%). Worth one sentence in the limits.
+- **Fast SE photo (`se_low`): the same picture.** 3.23 picked together, 3.96 with step 3's blur and weight, 4.50 with one
+  training region missing; Q980_0h_WC_Overview_Nital 14.1 → 7.1, erased 7.2 / 0.2, IoU 0.49 → 0.60. Cost: `data/README.md` says
+  the replay "treats every requested image as a separate charged observation", so `se_high` would be a second 10 µs/px scan,
+  while `se_low` costs 0.3-0.5 µs/px like the fast BSE photo.
+- **Caveats.** 3 specimens, and the 12 regions are 6 physical spots etched twice (earlier note in this file). The answer masks
+  were made "with SE and BSE contrast; this can favor a detector" (`data/README.md`), which may flatter any method that uses
+  SE. Two ideas were tried. The first veto run was done once as first written (shares 0-50% fixed before the run); the row
+  with step 3's blur and weight, the stress test and the `se_low` runs were added after seeing that result. The SE photo is
+  blurred as much as the BSE photo, also the noisier `se_low`; no other blur was tried.
+- **Review.** Three independent reviewers checked this work; one rebuilt every fair row with separate code. They found no leak
+  and no wrong number. Their criticism of the wording led to this revision and to `se_fix_veto_robust.py`.
+- **For Worker 1 to decide.** Facts: the veto passes the fair test as specified (3.06; 3.23 with the cheap fast SE photo), but
+  not the stress test, and only the Q980_0h_WC part of the gain needs the SE photo. Suggestion from Worker 2's Claude: keep it
+  out of the trust rule and write it up as a tested idea ("SE as a third clue: no gain. SE veto: lower area error in this one
+  test (4.52 → 3.06), not stable; a real austenite fix in Q980_0h_WC_Overview_Nital only").
+- Run from the repository root, 2-3 minutes each: `python scripts/se_fix_third_clue.py`, `python scripts/se_fix_veto.py`,
+  `python scripts/se_fix_veto_check.py`, `python scripts/se_fix_veto_robust.py`. Add `se_low` at the end of a command for the
+  fast SE photo. Results land in `results/se_fix/`.
