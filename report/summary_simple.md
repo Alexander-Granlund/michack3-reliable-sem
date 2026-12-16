@@ -52,11 +52,22 @@ Errors are in percentage points ("points"). In the table they are averaged withi
 ![Figure 1](../figures/tradeoff.png)
 *Figure 1. Mean error against beam time. Blue: ours. Orange: starter. Diamonds and shaded band: random picks.*
 
+## 4. What did not work, and limits
+
+*Blind spot: smooth austenite.* Austenite is another form of the metal. It is smooth like carbide, so it fools our smoothness clue. Two answers stay more than 10 points off even with the slow photo (13.0 and 10.6). In those two, 86.9% and 64.6% of the pixels we wrongly count as carbide are austenite.
+
+*A fix we tested and left out.* We erased the pixels that are brightest in the SE photo from the carbide map. With slow photos everywhere, the error fell from 4.52 to 3.06 points. But with one training region removed, the gain was gone (4.89 against 4.51 without the fix). In two of three specimens, an SE photo put in the wrong place worked about as well.
+
+*No way to give up.* We tested two warning signs for a slow answer that is still wrong. Neither worked: the loudest warning was for an answer only 2.1 points off. So our method always gives a number, even a wrong one.
+
+*Little data.* We have three specimens, one microscope and six spots etched twice. Differences of a few points can be luck.
+
+*What the numbers hide.* Mistakes can cancel. In one AsCast region we wrongly add 17.3% of the photo and miss 12.7%, yet land only 4.6 points off. Our cost counts only scan time, not total microscope time.
+
 ---
 
-**Parts 5-6 still to write: limits (with what did not work), credits.**
+**Part 6 still to write: credits.**
 
 Handover notes for whoever continues:
-- Planned parts: 4. What didn't work (give-up / abstain, DECISIONS step 7; SE fix, DECISIONS "Worker 2, SE fix": third clue no gain, veto 3.06 not stable under the stress test), 5. Limits + credits (3 specimens / 6 spots; austenite blind spot: smooth, dark only in Q980_0h_WC, bright in AsCast; area numbers can hide cancelling mistakes; proxy cost; single microscope; credits: starter DL4EM/michack3-reliable-sem (MIT), HCCI dataset Bachmann et al. Zenodo 10.5281/zenodo.21931379 (CC BY 4.0), Goldstein et al. 2018, Otsu 1979, AI assistants Claude + Gemini).
-- SE veto decision: assumed "keep it out, write it up" (Alexander had not tapped the card yet at 17:40).
+- Planned: 5. Credits (starter DL4EM/michack3-reliable-sem (MIT), HCCI dataset Bachmann et al. Zenodo 10.5281/zenodo.21931379 (CC BY 4.0), Goldstein et al. 2018, Otsu 1979, AI assistants Claude + Gemini).
 - Pace: one part at a time; explain new words; check Alexander can say the key point back.
