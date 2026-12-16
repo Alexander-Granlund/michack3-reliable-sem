@@ -565,3 +565,23 @@ Q980_0h_WC_Overview_Nital does the veto really erase austenite (13.0 → 6.1 pp 
 - Run from the repository root, 2-3 minutes each: `python scripts/se_fix_third_clue.py`, `python scripts/se_fix_veto.py`,
   `python scripts/se_fix_veto_check.py`, `python scripts/se_fix_veto_robust.py`. Add `se_low` at the end of a command for the
   fast SE photo. Results land in `results/se_fix/`.
+
+## 2026-12-16 (evening): Decision, the SE veto stays out of our method (Worker 1)
+
+**Decision (Alexander, Dec 16): we keep the SE veto OUT of our method.** We report it as a tested idea that was not robust.
+The SE veto means: erase from the carbide map the pixels that are brightest in the SE photo. All numbers below are from
+Worker 2's SE fix entry above.
+
+It looked good in the first fair test (4.52 → 3.06 pp), but it did not survive two checks:
+1. **The gain falls apart when one training region is left out.** With settings picked on 7 training regions instead of 8, the
+   veto averages 4.89 pp, against 4.51 pp for our method without the veto, treated the same way. The gain is gone.
+2. **In two of the three specimens, an SE photo put in the wrong place works about as well as the right one.** Of 7 wrong places
+   (upside down, mirrored, shifted), 2 were at least as good as the real photo in AsCast and 5 in Q980_9h_AC. So there we cannot
+   say the gain comes from what the SE photo shows. Averaged over the specimens, the wrong places give 3.06 to 4.97 pp
+   (middle one 4.14).
+
+**The exception, to be fair to the idea:** in Q980_0h_WC no wrong place was as good (best 4.23, real photo 3.40), and in
+Q980_0h_WC_Overview_Nital the veto really does erase austenite (13.0 → 6.1 pp off). One specimen is too little to build a rule on.
+
+**What this changes:** nothing in the method or its numbers (5.29 pp with 3 slow photos, 4.52 pp with all 12). Smooth austenite
+stays our known blind spot.
