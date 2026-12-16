@@ -41,6 +41,14 @@ python scripts/save_trust_results.py          # step 9: results in the starter f
 
 **Code we did not write:** this repository is a fork of the challenge starter [DL4EM/michack3-reliable-sem](https://github.com/DL4EM/michack3-reliable-sem) (MIT). We reuse its data downloader, `normalize`, `otsu` and `summarize`; all `scripts/measure_*`, `scripts/trust_*`, `scripts/check_*`, `scripts/show_views.py`, `scripts/save_trust_results.py` and `scripts/plots_*` are ours. Written with help from AI assistants (Claude, Gemini). Dataset: Bachmann et al., HCCI dataset, Zenodo, DOI [10.5281/zenodo.21931379](https://doi.org/10.5281/zenodo.21931379) (CC BY 4.0).
 
+### What we tried that didn't work
+
+- **Giving up (abstaining).** After the slow photo there is no better photo to buy, so we wanted to say "don't trust this one". Neither of the two warning lights we tried could tell good slow answers from bad ones: the loudest warning was on a very good answer (2.1 pp off), and the two worst answers (10.6 and 13.0 pp off) got about the same medium warnings as good ones.
+- **The SE photo as a third clue.** Worse: 4.99 pp instead of 4.52 pp with every slow photo bought.
+- **The SE veto** (erase the spots that are brightest in the SE photo, to remove smooth austenite). It looked good at first (4.52 → 3.06 pp) but was not robust. With one training region left out, it was worse than no veto (4.89 against 4.51 pp). In two of the three specimens, an SE photo put in the wrong place worked about as well as the right one. It only clearly removed austenite in one region, so we left it out.
+
+Details: [DECISIONS.md](DECISIONS.md), entries "Give up" and "SE fix" of Dec 16.
+
 ## The scientific problem
 
 High-chromium cast iron contains hard carbides within a metallic matrix. Carbide amount and morphology, together with the matrix, influence its response to abrasive wear; measuring these features is part of understanding the material. See, for example, [this study of carbide fraction and wear](https://doi.org/10.1016/j.wear.2022.204312). Here the measurement is deliberately specific: **what fraction of the imaged area is occupied by eutectic carbides?** A segmentation turns that question into a number by counting carbide pixels. The challenge concerns this two-dimensional measurement, rather than predicting wear resistance or inferring a bulk volume fraction from a single crop.
