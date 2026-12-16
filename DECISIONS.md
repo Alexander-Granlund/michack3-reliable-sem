@@ -410,3 +410,31 @@ SE contrast is a promising but untested fix for Q980_0h_WC-like material.
   (µs per pixel): 12 fast photos = 6 × 0.3 + 6 × 0.5 = 4.8; plus 3 slow = 34.8; plus 12 slow = 124.8. So about 28% of the
   scan time for nearly the same accuracy.
 - 6 → 9 photos gets slightly worse (4.61 → 4.81): the extra slow photos hit regions where smoothness confuses austenite with carbide.
+
+## 2026-12-16: Results in the starter format + wrong-stop rate (Worker 1, step 9)
+
+`python scripts/save_trust_results.py` writes `results/trust_rule/roi_results.csv` and `summary.json` in the starter's format
+(averages by the starter's own `summarize()`, tolerance 5 pp). Same MAE as our own scripts (cross-check).
+
+| Policy | MAE (pp) | Wrong stops (accepted & > 5 pp off, of all 12) | Cost (µs per pixel, mean per region) |
+|---|---:|---:|---:|
+| always_low (fast, darkness) | 9.95 | 58% | 0.40 |
+| worry_top1 | 5.29 | 50% | 2.90 |
+| worry_top2 | 4.61 | 33% | 5.40 |
+| worry_top3 | 4.81 | 25% | 7.90 |
+| trust_rule (step 6, sequential) | 6.03 | 50% | 6.23 |
+| always_high (fast + slow, dark+smooth) | 4.52 | 17% | 10.40 |
+
+- Coverage is 1.0 for every policy (no give-up), so every answer >5 pp off is a wrong stop. Average error and wrong stops
+  tell different stories: worry_top1 has a good average but still hands in 6 of 12 answers that are 5-10 pp off.
+- `low_risk_score_pp` holds our worry score (bigger of the two warning lights, from the fast photo). `iou` is empty (no masks saved).
+
+### Note for Worker 2 (figures)
+- Make our results on your laptop (results/ is not in git):
+  `python scripts/save_trust_results.py` (about a minute). It needs `data/processed` and the measure/trust scripts in `scripts/`.
+- Then e.g. `python scripts/plots_tradeoff.py --results results/trust_rule results/public_otsu`.
+  New policy names: `trust_rule`, `worry_top1`, `worry_top2`, `worry_top3` (plus `always_low`, `always_high`).
+- There is no `random_upgrade` / `quality_gate` in our file. The fair random comparison at the same number of slow photos
+  (exact average over all random picks, so no seeds needed) is in `results/trust_rule/budget_curve.csv`
+  from `python scripts/trust_budget_curve.py`: columns slow_photos, worry_order_mae_pp, random_mae_pp, perfect_mae_pp.
+  That table is the natural "error vs cost" curve: our worry order vs random vs perfect hindsight.
