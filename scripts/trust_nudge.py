@@ -24,7 +24,6 @@ Run from the repository root:
 import json
 import sys
 
-import numpy as np
 from scipy import ndimage
 
 from reliable_sem.core import normalize, otsu
