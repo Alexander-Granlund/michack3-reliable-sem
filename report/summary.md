@@ -1,3 +1,5 @@
+> **OLD DRAFT. Do not use this file.** The final summary is [`summary_simple.md`](summary_simple.md). This first draft (Worker 3) is kept only as a record and is not kept up to date.
+
 <!--
 DRAFT FOR TEAM REVIEW (Worker 3) — Ready for Alexander & Bogdan to check before copying into Google Docs.
 Formatting tip for Google Docs (2-page target, Letter/A4, 1-inch margins, 10 pt sans-serif):

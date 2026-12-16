@@ -1,3 +1,5 @@
+> **OLD DRAFT. Do not use this file.** The final video script is [`video_script_simple.md`](video_script_simple.md). This first draft (Worker 3) is kept only as a record and is not kept up to date.
+
 # Video Pitch Script & 6-Slide Blueprint (DRAFT for Team Review)
 
 - **Target runtime:** **2:15 – 2:30** *(MicHack3 limit: 2–3 minutes max; YouTube Public or Unlisted)*
