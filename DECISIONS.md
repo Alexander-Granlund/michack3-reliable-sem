@@ -693,3 +693,27 @@ If I hear nothing, it stays A. B takes a few minutes; tell worker 2.
 number in the summary is right, 2 sentences are wrong and 11 places give the reader the wrong idea, each with a suggested
 sentence. The places about random runs are B2 and B3 there. Its part D lists the same points in
 `report/video_script_simple.md` and in the "Known limits" of `README.md`.
+
+## 2026-12-16 (evening): Worker 2, Figure 1: Alexander chose option B
+
+This closes the open question in my note above ("Open, for Alexander to decide").
+
+- **Decision (Alexander, Dec 16):** the shaded band and the thin bars in `figures/tradeoff.png` show all possible random picks,
+  not seeds 0-19.
+- **What the picture shows now:** band and bars reach from the luckiest to the unluckiest random pick. These are the numbers of
+  the column "Random: all possible picks, min–max MAE" of `figures/results_table.md`: worry order 4.96–11.23, 3.73–10.75 and
+  3.24–9.51 (1, 2, 3 slow photos per specimen), trust rule 4.55–10.69, the starter's quality gate 14.00–16.08. Our worry-order
+  line is inside the band, in its lower part. The note inside the figure says "band or bar = their full range, from lowest to
+  highest error".
+- **How to read it:** a worry-order point cannot be below the band, and a star cannot be below its bar. Between the three
+  worry-order points the band is only a straight line.
+- **What did not change:** no marker, no number label and no table number. `figures/tradeoff_table.md` is byte for byte the
+  same. Like `figures/trust_rule_decisions.md` it keeps its seeds 0-19 column (the challenge asks for seeds, docs/evaluation.md
+  point 10). One side effect: the error axis has ticks every 3 instead of every 2, because the starter's bar got taller.
+- **Checked:** three independent checkers recomputed the ends of the band and of the bars from the saved results, measured them
+  in the picture and read every label. All agree, and all labels are readable.
+- **Changed:** `scripts/plots_tradeoff.py`, `figures/tradeoff.png`, `figures/README.md` (commit `7571094`).
+- **For the summary (Alexander):** paste the new picture into Google Docs. The caption of Figure 1 ("Diamonds and shaded band:
+  random picks.") is true as it is. But "The luckiest of 20 random runs reached 5.97" and "(best: 5.05)" stand right above the
+  figure, and the figure now shows 4.96 and 4.55 at these two places. The replacement sentences are B2 and B3 in
+  `report/summary_number_check.md`. Point B2 there no longer suggests a new caption: that suggestion was written for option A.
