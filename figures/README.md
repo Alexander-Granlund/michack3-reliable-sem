@@ -10,6 +10,7 @@ imported and never changed, and checks every row against his file).
 1-inch margins), with 7-9.5 pt text. Charts are saved at 300 dpi, the photo figure at
 200 dpi. Insert them at the full text width (Google Docs: Image options → Size → width
 6.5 in) and the text stays readable. Colors are colorblind-checked; at most 3 methods per figure.
+The pictures for the video are the exception, see [Pictures for the video](#pictures-for-the-video).
 
 ## Make everything again
 
@@ -38,6 +39,17 @@ python scripts/plots_results_table.py   # the results table for the report (.md 
 python scripts/plots_random_seeds.py    # starter's random control for seeds 0-19
 ```
 
+Last, the pictures for the video (seconds each). They read `figures/results_table.csv`,
+`results/public_otsu` and `results/trust_rule_full`, so run them after everything above:
+
+```powershell
+python scripts/plots_video_scene1.py    # title: fast and slow photo of the same spot
+python scripts/plots_video_scene2.py    # three samples, carbide outlined, the two numbers to beat
+python scripts/plots_video_scene3.py    # how we measure: photo, blurred, dark = carbide
+python scripts/plots_video_scene4.py    # one region: the starter's miss, our warning lights, the slow photo
+python scripts/plots_video_scene6.py    # our limits, the GitHub link, the credits
+```
+
 ## What is here
 
 | File | Made by | Shows |
@@ -56,6 +68,28 @@ Figure 1 = `tradeoff.png`, Figure 3 = `regions.png`, Figure 4 = `examples.png`, 
 gives up (Alexander's decision on Dec 16 in DECISIONS.md: no fair test is possible with 3
 specimens). The starter's abstain result is in `tradeoff.png` and the table; the closest
 diagnostic for us is the third panel of `warnings.png`.
+
+## Pictures for the video
+
+One picture per scene of `report/video_script_simple.md`. Scene 5 has no picture of its own:
+it shows `tradeoff.png`.
+
+These are **not** sized for the report. Each one is 1920 × 1080 pixels (16:9), with big text and
+few words. The shared helpers are in `scripts/plots_video_common.py`. No number is typed in by
+hand: the overall numbers are read from `results_table.csv`, the numbers of one region from the
+results folders. A script that colours in carbide builds the map again with the starter's or
+Alexander's function and stops if the map does not give the saved carbide %.
+
+The same colours on every picture: **blue fill** = what the computer calls carbide,
+**green outline** = the real carbide (answer mask), **orange** = wrongly counted as carbide.
+
+| File | Made by | Shows |
+|---|---|---|
+| `video_scene1.png` | `plots_video_scene1.py` | The title picture: "Fast first, slow if unsure", our names, "Chalmers · Student team · Problem 3.19", and the fast (0.3 µs) and the slow (10 µs) BSE photo of the same spot (the middle of Q980_0h_WC_Overview_Nital). The dwell times on the labels are read from `data/processed/index.json`. |
+| `video_scene2.png` | `plots_video_scene2.py` | Why it is hard: the fast BSE photo (Detail, Vilella) of each of the three samples, on the same gray scale, real carbide outlined. Text: guess the average 14.3 points off, starter code (Otsu, always fast scan) 15.7 points off. |
+| `video_scene3.png` | `plots_video_scene3.py` | How we measure, on Q980_9h_AC_Detail_Vilella: fast photo → blurred → dark = carbide (Alexander's step 2). Text: fast photo, darkness, 10 points off; slow photo, darkness + smoothness, 4.5 points off. |
+| `video_scene4.png` | `plots_video_scene4.py` | Knowing when to worry, on AsCast_Detail_Nital: the starter's answer on the fast photo (51 points off, its risk score 0), our two warning lights (nudge calm, disagree alarm), and our answer on the slow photo (48 → 2 points off). These are the numbers of one region, the same as in `region_table.md`. |
+| `video_scene6.png` | `plots_video_scene6.py` | Limits and thanks: the slow photo of Q980_0h_WC_Overview_Nital (still 13 pp off) with the pixels we wrongly count as carbide in orange, three limits, the GitHub link, and the credits for the starter code and the HCCI dataset. |
 
 ## How to read the numbers
 
@@ -103,3 +137,5 @@ Nothing open. If the method changes, rerun Alexander's two scripts, then `plots_
 (it stops if its rows differ from his), then the plot scripts. `plots_examples.py` and the label
 rules in `plots_tradeoff.py` were tuned to today's numbers: the examples script prints a warning if
 a column no longer tells its story; look at the figures after every rerun.
+Run the `plots_video_scene*.py` scripts last: they read the new numbers by themselves, but the
+words and the layout were also made for today's numbers, so look at those pictures too.
