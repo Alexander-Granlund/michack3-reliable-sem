@@ -67,10 +67,10 @@ def show_photo(ax, photo):
         side.set_visible(False)
 
 
-def outline(ax, pixel_map, color=CARBIDE_COLOR):
+def outline(ax, pixel_map, color=CARBIDE_COLOR, width=3):
     """Draw a line around the True areas of a map, with a thin dark edge so it shows on any gray."""
-    lines = ax.contour(pixel_map, levels=[0.5], colors=[color], linewidths=3)
-    lines.set_path_effects([patheffects.withStroke(linewidth=5, foreground="#191919")])
+    lines = ax.contour(pixel_map, levels=[0.5], colors=[color], linewidths=width)
+    lines.set_path_effects([patheffects.withStroke(linewidth=width + 2, foreground="#191919")])
 
 
 def write(fig, x, y, text, size=MEDIUM_TEXT, color=TEXT_COLOR, weight="normal", align="center"):
