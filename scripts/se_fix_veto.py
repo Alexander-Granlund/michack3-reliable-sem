@@ -11,7 +11,10 @@ photo may only say "no":
 
 The "veto share" is how many of the brightest SE pixels may say no.
 Veto share 0 erases nothing, so it is step 3 itself.
-A veto can only make the answer SMALLER. It can help only where step 3 guesses too much.
+A veto can only make the answer SMALLER than the map it starts from. But the fair
+test picks the blur and the darkness weight again together with the veto share,
+so the starting map is not always step 3's own map. scripts/se_fix_veto_robust.py
+separates the two effects.
 
 Fair test: one specimen is hidden at a time. The blur, the darkness weight and
 the veto share are picked on the other two specimens only. The test is the same
@@ -25,12 +28,14 @@ What the script prints:
      of the regions they are scored on.
 
 Run from the repository root (about 2 minutes):
-    python scripts/se_fix_veto.py
-Saves results/se_fix/veto_summary.csv and veto_regions.csv
+    python scripts/se_fix_veto.py            # slow SE photo (default)
+    python scripts/se_fix_veto.py se_low     # fast SE photo instead
+Saves results/se_fix/veto_<SE photo>_summary.csv and veto_<SE photo>_regions.csv
 """
 
 import csv
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -73,17 +78,18 @@ def apply_veto(is_carbide, se_darkness_rank, veto_share):
     return is_carbide & ~bright_in_se  # keep carbide only where SE does not say no
 
 
-def measure_every_setting(regions):
+def measure_every_setting(regions, se_view):
     """Measure every region with every setting once.
 
+    se_view says which SE photo to use: "se_high" (slow) or "se_low" (fast).
     Returns {(region name, blur, darkness weight, veto share): carbide %}.
     """
     guesses = {}
     for region in regions:
         name = region["roi"]
-        # Scores of the slow BSE photo (dark, smooth) and darkness ranks of the slow SE photo.
+        # Scores of the slow BSE photo (dark, smooth) and darkness ranks of the SE photo.
         bse_scores = make_scores(load_photo(name, "bse_high"))
-        se_darkness, _ = make_scores(load_photo(name, "se_high"))
+        se_darkness, _ = make_scores(load_photo(name, se_view))
 
         for blur_strength in BLUR_STRENGTHS:
             for weight in DARKNESS_WEIGHTS:
@@ -113,8 +119,11 @@ def main():
     for region in regions:
         truths[region["roi"]] = true_carbide_percent(region["roi"])
 
-    print("Measuring 12 regions with every setting (slow BSE + slow SE photo)...")
-    guesses = measure_every_setting(regions)
+    # Which SE photo to use: the slow one (default) or the fast one ("se_low").
+    se_view = sys.argv[1] if len(sys.argv) > 1 else "se_high"
+
+    print(f"Measuring 12 regions with every setting (slow BSE photo + {se_view} photo)...")
+    guesses = measure_every_setting(regions, se_view)
 
     # Every row of the result table: (name, fair or not, errors per region, settings per specimen).
     table = []
@@ -163,7 +172,7 @@ def main():
 
     # 2. All 12 regions with the fair methods.
     #    First column: step 3's guess minus the true value. Plus = step 3 guesses too much.
-    #    A veto can only help in a region where this is plus.
+    #    With the same blur and darkness weight, a veto can only help where this is plus.
     fair_rows = [row for row in table if row[1] == "fair"]
     titles = ["step 3", "veto picked"] + [f"veto {share}" for share in VETO_SHARES[1:]]
     print("\nAll 12 regions, fair test. 'guess-true' is step 3's guess minus the true value (plus = too much).")
@@ -181,17 +190,19 @@ def main():
 
     # 3. Save both tables.
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    with open(OUTPUT / "veto_summary.csv", "w", newline="") as file:
+    summary_file = OUTPUT / f"veto_{se_view}_summary.csv"
+    regions_file = OUTPUT / f"veto_{se_view}_regions.csv"
+    with open(summary_file, "w", newline="") as file:
         writer = csv.writer(file)
         writer.writerow(["method", "fair"] + [f"mae_{s}" for s in samples] + ["mae_average"]
                         + [f"settings_{s}" for s in samples])
         writer.writerows(summary_rows)
-    with open(OUTPUT / "veto_regions.csv", "w", newline="") as file:
+    with open(regions_file, "w", newline="") as file:
         writer = csv.writer(file)
         writer.writerow(["region", "hidden_sample", "true_pct", "step3_guess_minus_true_pp", "step3_error_pp",
                          "veto_picked_error_pp"] + [f"veto_{share}_error_pp" for share in VETO_SHARES[1:]])
         writer.writerows(region_rows)
-    print(f"\nSaved {OUTPUT / 'veto_summary.csv'} and {OUTPUT / 'veto_regions.csv'}")
+    print(f"\nSaved {summary_file} and {regions_file}")
 
 
 if __name__ == "__main__":

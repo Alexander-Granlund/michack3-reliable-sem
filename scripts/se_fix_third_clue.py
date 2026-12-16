@@ -24,12 +24,14 @@ What the script prints:
      do, so we can tell "the idea is weak" apart from "the fair test is hard".
 
 Run from the repository root (about 2 minutes):
-    python scripts/se_fix_third_clue.py
-Saves results/se_fix/third_clue_summary.csv and third_clue_regions.csv
+    python scripts/se_fix_third_clue.py            # slow SE photo (default)
+    python scripts/se_fix_third_clue.py se_low     # fast SE photo instead
+Saves results/se_fix/third_clue_<SE photo>_summary.csv and third_clue_<SE photo>_regions.csv
 """
 
 import csv
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -64,19 +66,20 @@ def measure_with_se(bse_scores, se_darkness, blur_strength, darkness_weight, se_
     return is_carbide.mean() * 100
 
 
-def measure_every_setting(regions):
+def measure_every_setting(regions, se_view):
     """Measure every region with every setting once.
 
+    se_view says which SE photo to use: "se_high" (slow) or "se_low" (fast).
     Returns {(region name, blur, darkness weight, SE share): carbide %}.
     The tests below only look numbers up in this table, so they are quick.
     """
     guesses = {}
     for region in regions:
         name = region["roi"]
-        # Scores of the slow BSE photo (dark, smooth) and of the slow SE photo.
+        # Scores of the slow BSE photo (dark, smooth) and of the SE photo.
         # make_scores also works on an SE photo; we keep only its darkness ranks.
         bse_scores = make_scores(load_photo(name, "bse_high"))
-        se_darkness, _ = make_scores(load_photo(name, "se_high"))
+        se_darkness, _ = make_scores(load_photo(name, se_view))
 
         for blur_strength in BLUR_STRENGTHS:
             for weight in DARKNESS_WEIGHTS:
@@ -175,8 +178,11 @@ def main():
     for region in regions:
         truths[region["roi"]] = true_carbide_percent(region["roi"])
 
-    print("Measuring 12 regions with every setting (slow BSE + slow SE photo)...")
-    guesses = measure_every_setting(regions)
+    # Which SE photo to use: the slow one (default) or the fast one ("se_low").
+    se_view = sys.argv[1] if len(sys.argv) > 1 else "se_high"
+
+    print(f"Measuring 12 regions with every setting (slow BSE photo + {se_view} photo)...")
+    guesses = measure_every_setting(regions, se_view)
 
     # Every row of the result table: (name, fair or not, errors per region, settings per specimen).
     table = []
@@ -235,17 +241,19 @@ def main():
 
     # 3. Save both tables.
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    with open(OUTPUT / "third_clue_summary.csv", "w", newline="") as file:
+    summary_file = OUTPUT / f"third_clue_{se_view}_summary.csv"
+    regions_file = OUTPUT / f"third_clue_{se_view}_regions.csv"
+    with open(summary_file, "w", newline="") as file:
         writer = csv.writer(file)
         writer.writerow(["method", "fair"] + [f"mae_{s}" for s in samples] + ["mae_average"]
                         + [f"settings_{s}" for s in samples])
         writer.writerows(summary_rows)
-    with open(OUTPUT / "third_clue_regions.csv", "w", newline="") as file:
+    with open(regions_file, "w", newline="") as file:
         writer = csv.writer(file)
         writer.writerow(["region", "hidden_sample", "true_pct", "step3_error_pp", "se_picked_error_pp",
                          "se_0.25_error_pp", "se_0.5_error_pp", "se_0.75_error_pp"])
         writer.writerows(region_rows)
-    print(f"\nSaved {OUTPUT / 'third_clue_summary.csv'} and {OUTPUT / 'third_clue_regions.csv'}")
+    print(f"\nSaved {summary_file} and {regions_file}")
 
 
 if __name__ == "__main__":
