@@ -32,8 +32,8 @@ every image-based method in the starter.
 - Detail_Nital regions, fitted threshold, always-low:
   AsCast predicted 11.1% vs reference 62.0%; Q980_0h_WC 66.3% vs 41.7%; Q980_9h_AC 23.8% vs 27.8%.
 - ~~In the AsCast image the carbide regions look brighter ... in Q980 darker.~~ **Wrong, corrected below (all 12 regions checked): I misread the mask.**
-- Some views contain round spots that are dark in BSE and bright in SE. The mask does not
-  label them as carbide.
+- Some views contain round spots that are dark in BSE and bright in SE. ~~The mask does not
+  label them as carbide.~~ **Corrected Dec 16: it depends on the region, see the all-12 alignment check.**
 
 **Decisions**
 - Run locally on our laptops; Colab only as a backup.
@@ -144,3 +144,18 @@ and Q980_9h_AC_Overview_Nital.
   the earlier impression probably came from the side-by-side colors, not a real shift.
 - Q980_9h_AC_Overview_Nital is looser: most outlines fit, but a few small outlined areas do not sit exactly on a visible dark patch.
   Could be annotation detail or a small shift; not decided. Worth checking all 12 regions with the outline view before trusting single-region numbers.
+
+## 2026-12-15 (evening): Answer masks line up in all 12 regions
+
+`python scripts/check_alignment.py` draws the edge of the answer mask in pink on all 4 photos of every region
+(`results/alignment/`). Why: we grade our method against the mask, so the mask must describe the photo it belongs to.
+- **No region has a shifted mask.** The pink line sits on the carbide edges in all 4 photos of all 12 regions,
+  so the 4 photos are also lined up with each other. Grading against these masks is fair.
+- **Q980_9h_AC Overview (Nital and Vilella) masks are looser:** in places the outline includes a gray ring around a dark
+  patch, and a few small outlines at the top of Overview_Nital contain no clear dark patch. Looks like annotation choices,
+  not a shift. Errors of a few pp there may partly come from the answer key.
+- **Round dark spots** (dark in BSE, bright in SE) are treated inconsistently: inside the carbide mask in
+  Q980_9h_AC_Detail_Nital, cut out of it in Q980_0h_WC_Detail_Nital.
+- **AsCast_Detail_Nital:** the outline sits on the outer side of the thin black lines around the carbides,
+  so those black lines count as carbide.
+- All of this is judged by eye, not measured.
