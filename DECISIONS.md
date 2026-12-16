@@ -159,3 +159,63 @@ and Q980_9h_AC_Overview_Nital.
 - **AsCast_Detail_Nital:** the outline sits on the outer side of the thin black lines around the carbides,
   so those black lines count as carbide.
 - All of this is judged by eye, not measured.
+
+## 2026-12-15: Worker 3 physics notes and 12-region visual audit (no code changes)
+
+Written in `notes/01_sem_physics_and_hcci.md` (Microscopy Lesson 2 + source-cited SEM/HCCI physics) and
+`notes/02_region_observations.md` (all 12 regions inspected via `results/views/` and 7-class masks in `data/raw/Masks/`).
+
+**Key verified findings (useful for tomorrow's measurement & trust-rule design):**
+- **All 6 Nital/Vilella pairs are the same 6 physical spots re-etched** (confirmed in `results/views/` and full-frame raw masks).
+  This visually confirms why specimen-held-out folds are mandatory.
+- **Dwell split (`data/selection.csv`):** all 6 Nital low-dwell views are **0.3 µs**; all 6 Vilella low-dwell views are **0.5 µs**
+  (high dwell is always 10 µs). All 4 regions where fast-BSE smoothness flipped (`AsCast_*_Nital`, `Q980_9h_AC_*_Nital`) are 0.3 µs Nital scans
+  with heavy horizontal scan-line noise and pale, flat Nital matrices. *(Hypothesis for Worker 1 to test: check bright-end matrix clipping or noise level at 0.3 µs.)*
+- **Why carbides are always darker in BSE:** eutectic $M_7C_3$ carbides contain ~8-9 wt.% light carbon ($Z=6$) plus Cr ($Z=24$) and Fe ($Z=26$),
+  giving a lower mean atomic number than the Fe-rich matrix (Goldstein et al., 2018; Castaing's weight-fraction rule).
+- **Why starter Otsu misses `AsCast_Detail_Nital` by 51.1 pp (and why the quality gate scores it 0.0 pp risk):**
+  deep etched boundary trenches around the carbides form pitch-black outlines (~11% of pixels) darker than both the gray carbides (62%) and bright matrix,
+  so Otsu splits "black outlines vs. everything else."
+- **Why Darkness + Smoothness has a physical basis — and why it had its two largest slow-BSE misses:**
+  our target is `EutecticCarbides_all` only, *not* `SecondaryCarbides_Q980`. Smoothness separates large monolithic eutectic carbides from finely speckled
+  martensite + secondary carbides. However, 7-class raw masks confirm that **austenite is also smooth**:
+  `Q980_0h_WC_Overview_Nital` (13.0 pp miss) contains large smooth `RetainedAustenite_Q980_0h` patches (`665_Mask.png`), and
+  `AsCast_Detail_Vilella` (10.6 pp miss) has a broad smooth `Austenite_AsCast` corner (`239_Mask.png`).
+- **Three SEM artifacts identified:**
+  1. **Dark rectangles in SE** (`AsCast_Overview_Vilella`, `Q980_9h_AC_Detail_Nital`, `Q980_9h_AC_Overview_Nital`): electron-beam **carbon contamination boxes**
+     (strong in shallow 1-10 nm SE, nearly invisible in deeper 10 kV BSE -> strong physics reason to measure on BSE).
+  2. **Pitch-black BSE spots that glow brightly in SE** (`Q980_0h_WC_Detail_Nital`, `Q980_9h_AC_Detail_Nital`, `Overview_Nital`s):
+     contrast consistent with low-$Z$ non-conductive charging surface contaminants (Goldstein et al., 2018); they vanish in the Vilella scans
+     of the same grains (`Q980_0h_WC_Detail`, `Q980_0h_WC_Overview`, `Q980_9h_AC_Overview`), suggesting removable surface debris rather than
+     bulk features (exact composition unconfirmed without EDS; reference-mask treatment varies by region, e.g. included inside the carbide
+     in `Q980_9h_AC_Detail_Nital` and excluded in the matrix of `Q980_0h_WC_Detail_Nital`). (True pits stay dark in *both* BSE and SE.)
+  3. **Bright white SE edge halos / black BSE boundary trenches** (`AsCast_Detail_*`): chemical etching leaves carbides raised in relief.
+
+## 2026-12-16: Worker 3 metadata deep-dive, alignment follow-up, and Wednesday design guides (no code changes)
+
+Added full-dataset metadata notes to `notes/01_sem_physics_and_hcci.md` (Section 8), synced `notes/02_region_observations.md` with
+`scripts/check_alignment.py` overlays, and created two Wednesday working guides:
+- `notes/03_trust_rule_and_evaluation_guide.md`: plain-language breakdown of `benchmark.py` metrics, why the starter `QualityGate` fails
+  (fits 4 weights on 2 specimens -> clips `AsCast_Detail_Nital` to `0.0 pp` risk; reuses stale low-view risk after upgrade), selective prediction /
+  Otsu separability $\eta$, and concrete physics-based trust signals for Worker 1 to test today.
+- `notes/04_hackathon_rubric_and_figure_plan.md`: official MicHack3 deliverables & judging pillars (Domain Understanding, Physical Significance,
+  Solution Robustness), Worker 2's 4-figure + 1-table plan aligned with `scripts/plots_common.py`, and the mandatory limitations checklist.
+
+**New verified discoveries:**
+- **~5.4x physical scale jump between Overview and Detail (`Metadata_All_Samples.xlsx`, Helios NanoLab 10 kV):**
+  Overview = 600x (**104.2 nm/px** native) vs. Detail = 3,250x (**19.2 nm/px** native), at constant 1.375 nA beam current.
+  A fixed 15-pixel smoothness window spans ~5.4x more physical distance in Overview than in Detail (important for Worker 1's window tuning).
+- **Separate microscope sessions for Nital vs. Vilella:** all 6 Vilella ROIs were imaged at WD ~6.03-6.29 mm (0.5 µs low dwell);
+  all 6 Nital ROIs were imaged at WD ~7.90-8.01 mm (0.3 µs low dwell).
+- **Full 774-image archive (`HCCI Dataset`):** covers 4 SEMs (`Helios NanoLab`, `Helios G4 PFIB CXe`, tungsten `VEGA3 XMH`, `Zeiss Gemini`)
+  and 3 voltages (5/10/20 kV), but **still only the same 3 specimens** — stay on the 48-image subset for main scoring; cross-SEM/voltage is
+  an optional Thursday bonus stress-test only.
+- **`Q980_9h_AC_Overview` "gray rings" explained (`results/alignment/Q980_9h_AC_Overview_Vilella.png` & `Nital.png`):**
+  the lighter-gray ring around dark carbide cores in BSE merges into **one uniform smooth raised plateau in `se_high`** matching the pink mask outline —
+  consistent with solid-state $M_7C_3$ core -> $M_{23}C_6$ outer-shell transformation reported in 26 wt.% Cr HCCI held near 980 °C (less carbon in $M_{23}C_6$
+  = lighter BSE contrast). Also verified on overlays: the tiny dark-BSE/bright-SE spot right-of-center in `Q980_9h_AC_Overview_Nital` is circled by the mask, and in
+  `Q980_0h_WC_Detail_Nital` the lower-left spot is excluded while the middle-right spot touching the carbide border is absorbed into the carbide mask.
+- **Cost geometry reminder (`data/selection.csv`):** `se_low` costs only 0.3-0.5 µs/px (**20x-33x cheaper** than `bse_high` at 10 µs/px) if Worker 1 wants
+  to test a nearly-free SE second opinion.
+
+
