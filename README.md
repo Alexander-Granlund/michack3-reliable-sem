@@ -48,7 +48,7 @@ Every region gets an answer (coverage 100%). All policies, including the starter
 
 Full reasoning, numbers and caveats: [DECISIONS.md](DECISIONS.md). Plan and glossary: [PLAN.md](PLAN.md). Physics notes: [notes/](notes/). Figures: [figures/](figures/).
 
-**Run it** (from the repository root, after the setup in [TEAM.md](TEAM.md) and `python scripts/download_data.py`):
+**Run it** (from the repository root, after the clone, environment and `pip install` lines under [Run locally](#run-locally) and `python scripts/download_data.py`):
 
 ```bash
 python scripts/measure_darkness.py            # step 2: fast photo, darkness only
@@ -56,7 +56,10 @@ python scripts/measure_dark_smooth.py bse_high # step 3: slow photo, darkness + 
 python scripts/trust_rule.py                  # step 6: the trust rule, one region at a time
 python scripts/trust_budget_curve.py          # step 8: error vs number of slow photos, vs random
 python scripts/save_trust_results.py          # step 9: results in the starter format (for figures/)
+python -m pytest                              # tests, including: the hidden answers cannot change our decisions
 ```
+
+This takes about 6 minutes. The trust scripts print one line and then stay quiet for up to 2 minutes; they are not stuck. In their output, `always_low` = always fast, `always_high` = always slow, `worry_top1` = worry order with 1 slow photo per specimen. To remake the figures and tables, follow [figures/README.md](figures/README.md).
 
 **Code we did not write:** this repository is a fork of the challenge starter [DL4EM/michack3-reliable-sem](https://github.com/DL4EM/michack3-reliable-sem) (MIT). We reuse its data downloader, `normalize`, `otsu` and `summarize`; all `scripts/measure_*`, `scripts/trust_*`, `scripts/check_*`, `scripts/se_fix_*`, `scripts/show_views.py`, `scripts/save_trust_results.py` and `scripts/plots_*` are ours. One idea in them is also the starter's: our nudge light moves the cut-off by ±0.04, like the `stability` feature in its quality gate (`src/reliable_sem/core.py`). We do it on the blurred photo and use the result directly as a warning. The "two methods disagree" light is our own addition. Written with help from AI assistants (Claude, Gemini). Dataset: Bachmann et al., HCCI dataset, Zenodo, DOI [10.5281/zenodo.21931379](https://doi.org/10.5281/zenodo.21931379) (CC BY 4.0). The microscope photos in [figures/](figures/) are crops from that dataset, with our outlines, colours and labels added.
 
