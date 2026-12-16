@@ -10,7 +10,7 @@ Worker 2 (Bogdan + Claude Code), Wed Dec 16 2026, for Alexander (worker 1).
 - **2 sentences are wrong** (part A).
 - **11 places have right numbers but give the reader the wrong idea** (part B, most important first).
 - Each point has a suggested sentence. Use it, change it or ignore it.
-- **Length:** the summary is now about 1,020 words of text (about 1,160 with the table and the figure lines), and the target is about 1,000. All suggestions together add about 220 words. If there is room for only a few: A1, A2 (with B11), B1, B2 and B3 matter most (together about 95 words).
+- **Length:** the summary is now about 1,020 words of text (about 1,160 with the table and the figure lines), and the target is about 1,000. All suggestions together add about 210 words. If there is room for only a few: A1, A2 (with B11), B1, B2 and B3 matter most (together about 95 words).
 
 ## How it was checked
 
@@ -47,12 +47,14 @@ Worker 2 (Bogdan + Claude Code), Wed Dec 16 2026, for Alexander (worker 1).
 - These numbers are now in `figures/results_table.md` (three random columns at the right, made by the script).
 - Suggested: "Of all 64 ways to pick one region per specimen at random, only 2 give a lower error than our pick."
 - Abstract, same topic. Now: "while random picks give 8.59". Suggested: "while random picks give 8.59 on average".
-- Figure 1, same topic. Its shaded band is the range of the 20 seeds, so it is narrower than what random picks can really give (see the note at the bottom of `DECISIONS.md`). Caption now: "Diamonds and shaded band: random picks." Suggested: "Diamonds: average of all random picks. Shaded band: the 20 random seeds of the starter's procedure."
+- Figure 1, same topic (updated Dec 16, 19:50). You chose option B, so since commit `7571094` the shaded band and the thin bars show all possible random picks, from the luckiest to the unluckiest. Our line is inside the band, in its lower part. The caption "Diamonds and shaded band: random picks." is true as it is. **Do not use the caption I suggested here before** ("Shaded band: the 20 random seeds ..."): it was written for the old figure and would now be wrong.
+- With the new figure this point matters more: the band now goes down to 4.96 at this place, so the "5.97" of the sentence is no longer in Figure 1.
 
 **B3. Section 3: "not every random run" sounds like a few exceptions.**
 - Now: "The trust rule beats random on average (6.03 against 7.61), but not every random run (best: 5.05)."
 - True: 9 of the 20 seeds beat the trust rule. If we try all possible random picks with the same number of slow photos per specimen, there are 24 (6 × 4 × 1, because the rule bought 2, 1 and 4 slow photos in the three specimens), and 8 of them are better (best: 4.55). `figures/results_table.md`: "8 of 24".
 - Suggested: "The trust rule beats random on average (6.03 against 7.61), but 8 of the 24 possible random picks do better."
+- With the new figure: the thin bar next to the trust rule now goes down to 4.55, so the "best: 5.05" of the sentence is no longer in Figure 1.
 
 **B4. Section 4: "stay more than 10 points off" is true for only one of the two.**
 - Now: "Two answers stay more than 10 points off even with the slow photo (13.0 and 10.6)."
@@ -113,13 +115,11 @@ Worker 2 (Bogdan + Claude Code), Wed Dec 16 2026, for Alexander (worker 1).
 
 ## D. Same topics in other files
 
-`report/video_script_simple.md` (text of commit `1fc347a`, 18:56; your fixes there for scene 2, scene 5 and "3.6 times" are fine):
-- **Scene 5, source line:** "beats all 20 random seeds, 5.97-10.24" has the problem of B2. Suggested: "2 of the 64 possible random picks are better; the 20 seeds are only 4 different picks, 5.97-10.24".
+`report/video_script_simple.md` (text of commit `05c9d51`, 19:44). Already fixed by you and fine: the scene 2 text, the scene 5 picture, "3.6 times", and the scene 5 source line (now "of all 64 possible random picks, only 2 are better than ours"). Still open:
 - **Scene 3, voice:** "On the noisy fast photo, everything looks grainy." is the B11 sentence. A short safe version: "On the noisy fast photo, this clue is less reliable."
 - **Scenes 1, 3, 4 and 6, "On screen":** there is a finished picture for each of them too (`figures/video_scene1.png`, `video_scene3.png`, `video_scene4.png`, `video_scene6.png`). Scene 6 still names the right panel of `figures/examples.png`.
 
-`README.md`, "Known limits":
-- "Smooth austenite looks like carbide to the smoothness clue. Two answers stay more than 10 pp off even with the slow photo." These are the B5 and B4 sentences.
+`README.md`, "Known limits": fixed by you in commit `05c9d51` (which clue austenite fools, 13.0 and 10.6, 2 of 64 and 8 of 24 random picks). I checked the new sentences against the results table; nothing is left here.
 
 ## What was not checked
 
