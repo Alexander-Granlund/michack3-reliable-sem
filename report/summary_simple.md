@@ -8,31 +8,29 @@
 
 ## Abstract
 
-We measure how much of each SEM photo of high-chromium cast iron is carbide (the carbide area fraction). For each region we also decide if the fast, noisy photo is good enough, or if a slow, clean photo is worth buying. On the fast photo we use darkness: the computer picks a cut-off for each photo, and darker pixels count as carbide. This is 9.95 percentage points off on average, against 14.26 for just guessing the average of the training specimens. On the slow photo we add a second clue, smoothness, and the error falls to 4.52 points. Two warning lights, computed from the fast photo alone, tell us which slow photos to buy. We always test on a specimen the method has never seen. With one slow photo per specimen (3 of 12), the error is 5.29 points, while random picks give 8.59. This takes 28% of the beam time of buying every slow photo.
+We measure how much of each SEM photo of high-chromium cast iron is carbide (the carbide area fraction). For each region we also decide if the fast, noisy photo is good enough, or if a slow, clean photo is worth buying. On the fast photo we use darkness: we blur the photo strongly, the computer picks a cut-off for each photo, and darker pixels count as carbide. This is 9.95 percentage points off on average, against 14.26 for just guessing the average of the training specimens. On the slow photo we add a second clue, smoothness, and the error falls to 4.52 points. Two warning lights, computed from the fast photo alone, tell us which slow photos to buy. We always test on a specimen the method has never seen. With one slow photo per specimen (3 of 12), the error is 5.29 points, while random picks give 8.59 on average. This takes 28% of the beam time of buying every slow photo.
 
 ## 1. Problem and data
 
-We use the challenge subset of the HCCI dataset (Bachmann et al.): 12 regions from 3 specimens of high-chromium cast iron (AsCast, Q980_0h_WC, Q980_9h_AC). Each region is seen at two zoom levels and with two etchings (Nital, Vilella), and photographed four ways: SE or BSE detector, fast (0.3-0.5 µs per pixel) or slow (10 µs). One expert mask per region marks the carbide.
+We use the challenge subset of the HCCI dataset (Bachmann et al.): 12 regions from 3 specimens (AsCast, Q980_0h_WC, Q980_9h_AC). Each specimen has 4 regions: two zoom levels times two etchings (Nital, Vilella). Each region is photographed four ways: SE or BSE detector, fast (0.3 or 0.5 µs per pixel) or slow (10 µs). One expert mask per region marks the carbide.
 
-In BSE photos, carbide is darker than the surrounding metal in all 12 regions. It contains light carbon atoms, which lowers the average atomic number, and lighter atoms bounce back fewer electrons (Goldstein et al., 2018). But the gray level shifts from specimen to specimen, so one fixed cut-off fails. The starter code's two methods lose to simply guessing the training average (Otsu 15.67 and fixed cut-off 20.06 vs 14.26 points), and its quality gate trusted the wrong photos most.
+In BSE photos, carbide is darker than the surrounding metal in all 12 regions. It contains light carbon atoms, which lowers the average atomic number, and lighter atoms bounce back fewer electrons (Goldstein et al., 2018). But the gray level shifts from specimen to specimen, so one fixed cut-off fails. The starter's two methods lose to guessing the training average (Otsu 15.67 and fixed cut-off 20.06 vs 14.26 points), and its quality gate trusted the wrong photos most.
 
-The Nital and Vilella regions are the same six spots, etched twice. So we always test on a whole specimen the method has never seen.
+The Nital and Vilella regions show the same six spots. So we always test on a whole held-out specimen, and choose every setting on the other two (the training specimens).
 
-## 2. Method: fast first, slow if unsure
+## 2. Method
 
-Every setting below is chosen on the two training specimens only.
+*Fast measurement.* We blur the fast BSE photo strongly and let Otsu's method pick a cut-off for that photo alone.
 
-*Fast measurement.* We blur the fast BSE photo strongly and let Otsu's method pick a cut-off for that photo alone, so specimen-to-specimen brightness shifts no longer matter. Darker than the cut-off counts as carbide.
+*Slow measurement.* We add a second clue: carbide is smooth, while the metal is grainy. For every pixel we rank darkness and smoothness within the photo, mix the two ranks, and split the mix with Otsu. On fast photos the noise makes the carbide look grainy too: smoothness helps in two specimens but fails badly in the third. So the fast answer uses darkness only.
 
-*Slow measurement.* On the slow photo we add a second clue: carbide is smooth, while the metal is grainy. For every pixel we score darkness and smoothness, turn each score into a rank within the photo (0 = lowest, 1 = highest), mix the two ranks, and split the mix with Otsu. On fast photos the noise makes everything look grainy, so we use smoothness only on slow photos.
+*Two warning lights,* computed from the fast photo alone. **Nudge:** move the cut-off a little (±0.04). If the carbide amount jumps, the split is shaky. The starter's quality gate uses the same ±0.04 idea, mixed with two other inputs. We use it alone, on the blurred photo. **Disagree:** measure the fast photo with and without smoothness, as a warning only. A big difference means one answer is wrong. The two lights catch different failures, so the **worry score** is the larger of the two.
 
-*Two warning lights,* computed from the fast photo alone. **Nudge:** move the cut-off a little (±0.04). If the carbide amount jumps, the split is shaky. The starter's quality gate uses the same ±0.04 idea, mixed with two other inputs. We use it on the blurred photo, directly as a warning. **Disagree:** measure the fast photo with both methods. A big difference means one of them is wrong. The two lights catch different failures, so the **worry score** is the larger of the two.
-
-*Deciding.* **Worry order:** each specimen buys the slow photo for its k most worrying regions (k = 1, 2, 3). **Trust rule:** decide one region at a time, and buy the slow photo if nudge > N or disagree > D. N and D are chosen on training, allowing at most half of the regions to be upgraded. Our method always reports a number. It never gives up.
+*Deciding.* **Worry order:** each specimen buys the slow photo for its 1, 2 or 3 most worrying regions. **Trust rule:** decide one region at a time, and buy the slow photo if nudge > N or disagree > D. N and D are chosen on training, where at most half of the regions may get the slow photo. The held-out specimens have no such limit: there the rule bought 7 of 12 slow photos (2, 1 and 4 of 4).
 
 ## 3. Results
 
-Errors are in percentage points ("points"). In the table they are averaged within each held-out specimen, then over the three. "Random" buys the same number of slow photos per specimen but picks the regions blindly. A *wrong stop* is an answer more than 5 points off.
+In the table, errors (in points) are averaged within each held-out specimen, then over the three. "Random" buys the same number of slow photos per specimen but picks the regions blindly. A *wrong stop* is an answer more than 5 points off.
 
 | Policy | Slow photos | Beam time (µs/pixel) | Mean error | Random picks | Wrong stops |
 |---|---:|---:|---:|---:|---:|
@@ -43,18 +41,18 @@ Errors are in percentage points ("points"). In the table they are averaged withi
 | Trust rule | 7 / 12 | 6.23 | 6.03 | 7.61 | 50% |
 | Ours, always slow | 12 / 12 | 10.40 | 4.52 | – | 17% |
 
-*The warning lights find the big mistakes.* Our two largest fast-photo errors were both ranked most worrying in their specimen. The slow photo cut them from 48.4 to 2.1 points and from 23.7 to 13.0. That is why three slow photos are enough to reach 5.29 points. The luckiest of 20 random runs reached 5.97.
+*The warning lights find the big mistakes.* Our two largest fast-photo errors were both ranked most worrying in their specimen. The slow photo cut them from 48.4 to 2.1 points and from 23.7 to 13.0. That is why three slow photos reach 5.29 points. Of the 64 ways to pick one region per specimen, only 2 do better.
 
-*Deciding one region at a time is harder.* The trust rule beats random on average (6.03 against 7.61), but not every random run (best: 5.05).
+*Deciding one region at a time is harder.* The trust rule beats random on average (6.03 against 7.61), but 8 of the 24 possible random picks do better.
 
 *The lights miss the medium mistakes.* With three slow photos, half of the answers are still wrong stops, about the same as for random picks (48%). For the trust rule, random does better here (38% against 50%).
 
 ![Figure 1](../figures/tradeoff.png)
-*Figure 1. Mean error against beam time. Blue: ours. Orange: starter. Diamonds and shaded band: random picks.*
+*Figure 1. Mean error against beam time. Blue: ours. Orange: starter. Diamonds: average of all random picks. Shaded band: all possible random picks, from lowest to highest error.*
 
 ## 4. What did not work, and limits
 
-*Blind spot: smooth austenite.* Austenite is another form of the metal. It is smooth like carbide, so it fools our smoothness clue. Two answers stay more than 10 points off even with the slow photo (13.0 and 10.6). In those two, 86.9% and 64.6% of the pixels we wrongly count as carbide are austenite.
+*Blind spot: smooth austenite.* Austenite is another form of the metal. In AsCast it is smooth like carbide and fools the smoothness clue. In Q980_0h_WC it is fairly dark and mostly fools the darkness clue. Even with the slow photo, two answers are more than 10 points off (10.6 and 13.0). The first was only 0.1 points off with the fast photo: smoothness made the slow answer worse. In those two, 64.6% and 86.9% of the pixels we wrongly count as carbide are austenite.
 
 *A fix we tested and left out.* We erased the pixels that are brightest in the SE photo from the carbide map. With slow photos everywhere, the error fell from 4.52 to 3.06 points. But with one training region removed, the gain was gone (4.89 against 4.51 without the fix). In two of three specimens, an SE photo put in the wrong place worked about as well.
 
