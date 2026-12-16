@@ -47,6 +47,7 @@ python scripts/plots_video_scene1.py    # title: fast and slow photo of the same
 python scripts/plots_video_scene2.py    # three samples, carbide outlined, the two numbers to beat
 python scripts/plots_video_scene3.py    # how we measure: photo, blurred, dark = carbide
 python scripts/plots_video_scene4.py    # one region: the starter's miss, our warning lights, the slow photo
+python scripts/plots_video_scene5.py    # does it work: error against slow photos bought, ours against random
 python scripts/plots_video_scene6.py    # our limits, the GitHub link, the credits
 ```
 
@@ -71,8 +72,7 @@ diagnostic for us is the third panel of `warnings.png`.
 
 ## Pictures for the video
 
-One picture per scene of `report/video_script_simple.md`. Scene 5 has no picture of its own:
-it shows `tradeoff.png`.
+One picture per scene of `report/video_script_simple.md`.
 
 These are **not** sized for the report. Each one is 1920 × 1080 pixels (16:9), with big text and
 few words. The shared helpers are in `scripts/plots_video_common.py`. No number is typed in by
@@ -86,9 +86,10 @@ The same colours on every picture: **blue fill** = what the computer calls carbi
 | File | Made by | Shows |
 |---|---|---|
 | `video_scene1.png` | `plots_video_scene1.py` | The title picture: "Fast first, slow if unsure", our names, "Chalmers · Student team · Problem 3.19", and the fast (0.3 µs) and the slow (10 µs) BSE photo of the same spot (the middle of Q980_0h_WC_Overview_Nital). The dwell times on the labels are read from `data/processed/index.json`. |
-| `video_scene2.png` | `plots_video_scene2.py` | Why it is hard: the fast BSE photo (Detail, Vilella) of each of the three samples, on the same gray scale, real carbide outlined. Text: guess the average 14.3 points off, starter code (Otsu, always fast scan) 15.7 points off. |
+| `video_scene2.png` | `plots_video_scene2.py` | Why it is hard: the fast BSE photo (Detail, Vilella) of each of the three samples, on the same gray scale, real carbide outlined. Text: guess the average 14.3 points off, starter code 15.7 and 20.1 points off (its two methods, Otsu and the fixed cut-off, both on the fast scan). |
 | `video_scene3.png` | `plots_video_scene3.py` | How we measure, on Q980_9h_AC_Detail_Vilella: fast photo → blurred → dark = carbide (Alexander's step 2). Text: fast photo, darkness, 10 points off; slow photo, darkness + smoothness, 4.5 points off. |
 | `video_scene4.png` | `plots_video_scene4.py` | Knowing when to worry, on AsCast_Detail_Nital: the starter's answer on the fast photo (51 points off, its risk score 0), our two warning lights (nudge calm, disagree alarm), and our answer on the slow photo (48 → 2 points off). These are the numbers of one region, the same as in `region_table.md`. |
+| `video_scene5.png` | `plots_video_scene5.py` | Does it work: `tradeoff.png` made simple for the video. Average error against the number of slow photos we buy (0, 3, 6, 9, 12 of 12). That is the same picture as error against beam time, because every slow photo adds the same beam time. Labels: always fast 10 points off, our picks (the most worrying spot of each sample, 3 of 12) 5.3, random picks with the same 3 slow photos 8.6 (the exact average over all random picks), always slow 4.5. Left out to keep it simple, and all in `tradeoff.png`: the trust rule, the starter, the random picks for 6 and 9 slow photos, and how much random picks spread. |
 | `video_scene6.png` | `plots_video_scene6.py` | Limits and thanks: the slow photo of Q980_0h_WC_Overview_Nital (still 13 pp off) with the pixels we wrongly count as carbide in orange, three limits, the GitHub link, and the credits for the starter code and the HCCI dataset. |
 
 ## How to read the numbers

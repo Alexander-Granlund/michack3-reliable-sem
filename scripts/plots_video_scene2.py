@@ -6,7 +6,9 @@ darker photo really is darker. The outline is the answer mask.
 
 Text on the picture, read from figures/results_table.csv:
     Guess the average: the row "Training-mean guess"
-    Starter code:      the row "Starter: Otsu threshold" / "Always fast scan"
+    Starter code:      the rows "Starter: Otsu threshold" and "Starter: fitted threshold"
+                       / "Always fast scan". The starter has two methods, and the voice
+                       says "both starter methods", so both numbers are shown.
 
 Run from the repository root:
     python scripts/plots_video_scene2.py
@@ -55,12 +57,15 @@ def main():
           size=SMALL_TEXT, color=SECONDARY_TEXT_COLOR)
 
     # The two big lines. The numbers come from the results table.
+    # The starter has two methods: Otsu (a cut-off per photo) and a fixed cut-off (fitted on training).
     guess_error = table_error("Bar to beat", "Training-mean guess")
-    starter_error = table_error("Starter: Otsu threshold", "Always fast scan")
-    write(fig, 8.3, 1.85, "Guess the average:", size=BIG_TEXT, align="right")
-    write(fig, 8.6, 1.85, f"{guess_error:.1f} points off", size=BIG_TEXT, weight="bold", align="left")
-    write(fig, 8.3, 0.85, "Starter code:", size=BIG_TEXT, align="right")
-    write(fig, 8.6, 0.85, f"{starter_error:.1f} points off", size=BIG_TEXT, weight="bold", align="left")
+    starter_otsu_error = table_error("Starter: Otsu threshold", "Always fast scan")
+    starter_fixed_error = table_error("Starter: fitted threshold", "Always fast scan")
+    write(fig, 6.75, 1.85, "Guess the average:", size=BIG_TEXT, align="right")
+    write(fig, 7.05, 1.85, f"{guess_error:.1f} points off", size=BIG_TEXT, weight="bold", align="left")
+    write(fig, 6.75, 0.85, "Starter code:", size=BIG_TEXT, align="right")
+    write(fig, 7.05, 0.85, f"{starter_otsu_error:.1f} and {starter_fixed_error:.1f} points off",
+          size=BIG_TEXT, weight="bold", align="left")
 
     save_picture(fig, OUTPUT)
 
