@@ -52,7 +52,7 @@ What is **not** fresh about this test (same laptop):
 | 18 | the other 5 `plots_*.py` scripts (tradeoff, examples, regions, warnings, random_seeds) | figures/README.md | OK | 30 s |
 | 19 | `python scripts/show_views.py` (both forms) | TEAM.md | OK, pictures in `results/views/` | 7 s |
 | 20 | `python -m pytest -q` | nowhere | OK, 22 passed | 13 s |
-| 21 | the 5 `plots_video_scene*.py` scripts | nowhere | OK, pictures identical to the committed ones | 21 s |
+| 21 | the 5 `plots_video_scene*.py` scripts | nowhere at test time (now in figures/README.md) | OK, pictures identical to the committed ones | 21 s |
 
 Steps 1 to 18 and 20 took 22 minutes in total. The folder is 832 MB at the end (`.venv` 491 MB, `data` 322 MB).
 
@@ -113,7 +113,7 @@ Yes.
 7. **Python on Windows.** Before the environment is active, `python` and `python3` on this laptop are only Microsoft Store shortcuts. `py` works, and that is what TEAM.md uses. The README's main code block uses `python3` and `source`, with the Windows version in one sentence below it.
 8. **The install is big.** `requirements.txt` also installs JupyterLab and pytest: 105 packages, 491 MB. None of our scripts imports them (checked with a search), but I did not test an install without them.
 9. **There are tests, but no file says so.** `python -m pytest -q` gives "22 passed".
-10. **The video pictures are not in `figures/README.md`.** The five video pictures (`video_scene1`, `2`, `3`, `4` and `6`) and their `plots_video_scene*.py` scripts are not listed there. (That file is mine, worker 2. I left it alone for now.)
+10. **FIXED (18:01, commit `580f9a5`): the video pictures were not in `figures/README.md`.** At test time the five video pictures (`video_scene1`, `2`, `3`, `4` and `6`) and their `plots_video_scene*.py` scripts were not listed there. Now that file has a section "Pictures for the video" and the five commands under "Make everything again".
 
 ## What I could not test
 
