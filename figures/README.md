@@ -2,21 +2,38 @@
 
 Everything in this folder is made by a script in `scripts/plots_*.py`. Do not edit the
 files by hand: change the script and rerun it. All numbers come from results folders
-written by `scripts/run_baseline.py` (or by our own method, see "What our method must write").
+written by `scripts/run_baseline.py` (starter) or by Alexander's `scripts/measure_*.py` (ours).
 
 ## Make everything again
 
-From the repository root, with the virtual environment active, after the two baseline runs
-from TEAM.md (`results/public` and `results/public_otsu`):
+From the repository root, with the virtual environment active.
+First the results (the `results/` folder is not in git, so every computer makes its own):
 
 ```powershell
-python scripts/plots_tradeoff.py
-python scripts/plots_regions.py
-python scripts/plots_random_seeds.py
+# starter baselines (from TEAM.md), about 2 minutes each
+python scripts/run_baseline.py --data data/processed --output results/public --abstain
+python scripts/run_baseline.py --data data/processed --output results/public_otsu --method otsu --abstain
+# our step 2 and step 3, fast and slow BSE (under a minute each)
+python scripts/measure_darkness.py
+python scripts/measure_darkness.py bse_high
+python scripts/measure_dark_smooth.py
+python scripts/measure_dark_smooth.py bse_high
+```
+
+Then the figures:
+
+```powershell
+python scripts/plots_tradeoff.py       # step 3 vs step 2 vs starter Otsu
+python scripts/plots_regions.py        # same three methods
+python scripts/plots_random_seeds.py   # starter fitted + Otsu (needs their random upgrade)
 ```
 
 Each script takes `--results <folder> <folder> ...` (at most 3 folders, one per method) and
-`--names "Name 1" "Name 2" ...`. Without them they use the two starter runs.
+`--names "Name 1" "Name 2" ...`. A folder can be a `run_baseline.py` output or a `measure_*.py`
+output. The second kind is translated first by `plots_convert.py` into
+`<folder>/starter_format/` (every time, so the figures never show old numbers).
+The starter-only comparison from Dec 16 is still one command away:
+`python scripts/plots_tradeoff.py --results results/public results/public_otsu`.
 
 ## What is here
 
@@ -29,6 +46,7 @@ Each script takes `--results <folder> <folder> ...` (at most 3 folders, one per 
 Worker 3's figure plan (`notes/04_hackathon_rubric_and_figure_plan.md`, section 3) maps onto this: Figures 1 + 2 = the two panels of `tradeoff.png`, Figure 3 = `regions.png`, Table 1 = `tradeoff_table.md`, Figure 4 (examples gallery) = still to do.
 
 `plots_common.py` holds the shared parts (reading files, colors, chart style).
+`plots_convert.py` translates `measure_*.py` tables into the starter format (details below).
 Colors were checked with a colorblind-safety validator; at most 3 methods per figure.
 
 ## What our method must write (so these scripts work unchanged)
@@ -47,6 +65,13 @@ The same two files as the starter, in one folder per method:
 Easiest way: reuse `summarize()` and the row format from `benchmark.py`. A new policy name
 (for example `trust_rule`) is fine: it gets its own marker shape automatically.
 
+**Until then, `plots_convert.py` bridges the gap.** It reads `bse_low.csv` and `bse_high.csv`
+from a `measure_*.py` folder and writes two policies: `always_low` (cost: fast photo) and
+`always_high` (cost: fast + slow photo, as the starter charges). Every region counts as accepted
+(no trust rule yet), IoU is empty (no masks saved) and there is no risk score. The averages come
+from the starter's own `summarize()`. The measure scripts round to 0.1, so an MAE can differ from
+the script's printed value by a few hundredths of a pp.
+
 ## Still to do (worker 2)
 
 1. **Examples figure**: photo + reference outline + predicted mask for one *confident error*
@@ -54,6 +79,7 @@ Easiest way: reuse `summarize()` and the row format from `benchmark.py`. A new p
    (Q980_9h_AC_Overview_Nital, Otsu: 13.1 → 1.9 pp with the slow scan). Redo with our method's masks once it exists.
 2. **Several budgets** (docs/evaluation.md point 10): runs with `--upgrade-fraction 0.25 / 0.5 / 0.75`,
    drawn as a line per method in `tradeoff.png`.
-3. Rerun everything on our method's results folder, and give it the first color.
+3. ~~Rerun everything on our method's results folder, and give it the first color.~~ Done for steps 2 and 3
+   (step 3 has the first color). Redo when the trust rule exists.
 4. Known limit: a new policy gets no sideways shift in `tradeoff.png`, so it can sit on top of
    random upgrade (same cost). Add it to `POLICY_SHIFT_POINTS` when we know its name.

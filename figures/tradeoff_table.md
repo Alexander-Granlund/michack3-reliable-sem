@@ -1,10 +1,9 @@
 | Method | Policy | MAE (pp) | MAE AsCast | MAE Q980_0h_WC | MAE Q980_9h_AC | Coverage (%) | Cost (µs/pixel) | IoU | Wrong stops (% of all) | Wrong stops (% of accepted) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Starter fitted threshold | Always slow scan | 20.97 | 16.71 | 33.72 | 12.48 | 100 | 10.40 | 0.50 | 83 | 83 |
-| Starter fitted threshold | Always fast scan | 20.06 | 17.66 | 29.61 | 12.90 | 100 | 0.40 | 0.45 | 75 | 75 |
-| Starter fitted threshold | Quality gate | 22.35 | 19.69 | 33.67 | 13.69 | 100 | 5.40 | 0.47 | 92 | 92 |
-| Starter fitted threshold | Quality gate + abstain | 50.90 | 50.90 | – | – | 8 | 5.40 | 0.13 | 8 | 100 |
-| Starter fitted threshold | Random upgrade | 19.48 | 14.68 | 30.07 | 13.69 | 100 | 5.40 | 0.48 | 67 | 67 |
+| Darkness + smoothness (step 3) | Always slow scan | 4.52 | 5.05 | 5.30 | 3.22 | 100 | 10.40 | – | 17 | 17 |
+| Darkness + smoothness (step 3) | Always fast scan | 11.38 | 7.07 | 5.83 | 21.25 | 100 | 0.40 | – | 58 | 58 |
+| Darkness only (step 2) | Always slow scan | 9.43 | 14.80 | 9.70 | 3.80 | 100 | 10.40 | – | 50 | 50 |
+| Darkness only (step 2) | Always fast scan | 9.96 | 16.32 | 10.18 | 3.38 | 100 | 0.40 | – | 58 | 58 |
 | Starter Otsu | Always slow scan | 14.41 | 15.28 | 18.54 | 9.40 | 100 | 10.40 | 0.57 | 67 | 67 |
 | Starter Otsu | Always fast scan | 15.67 | 15.41 | 18.87 | 12.72 | 100 | 0.40 | 0.48 | 75 | 75 |
 | Starter Otsu | Quality gate | 15.09 | 15.28 | 18.18 | 11.81 | 100 | 5.40 | 0.52 | 75 | 75 |

@@ -8,9 +8,13 @@ from one or more results folders and also writes the same numbers as a table.
 Every point is one policy, for example "always fast scan" or "quality gate".
 The dashed line is the training-mean guess, the bar every method must beat.
 
-Run from the repository root (after scripts/run_baseline.py):
+Run from the repository root:
     python scripts/plots_tradeoff.py
     python scripts/plots_tradeoff.py --results results/public results/public_otsu
+
+Default: step 3 (results/dark_smooth), step 2 (results/darkness) and the starter's
+Otsu run (results/public_otsu). A results folder can be a run_baseline.py output or a
+measure_*.py output (it is translated first, see plots_convert.py).
 
 Saves figures/tradeoff.png and figures/tradeoff_table.md.
 """
@@ -277,9 +281,14 @@ def write_table(points, training_mean_errors, output_file):
         f"Bar to beat (training-mean guess): {format_number(training_mean_errors[0] if training_mean_errors else None)} pp.",
         "MAE is over accepted regions only: averaged within each held-out specimen, then over specimens.",
         "Wrong stops: accepted regions with error above the tolerance (5 pp), as a share of all regions / of accepted regions.",
-        f"Random upgrade is shown for seed {points[0]['seed']}; seeds 0-19 are in figures/random_seeds_table.md.",
         "Made by scripts/plots_tradeoff.py. Do not edit by hand; rerun the script.",
     ]
+    # Mention the random seed only if a random-upgrade policy is in the table.
+    for point in points:
+        if point["policy"] == "random_upgrade":
+            notes.insert(-1, f"Random upgrade is shown for seed {point['seed']}; "
+                             "seeds 0-19 are in figures/random_seeds_table.md.")
+            break
     output_file.write_text("\n".join(lines + notes) + "\n", encoding="utf-8")
     print(f"Saved {output_file}")
     print("\n".join(lines))
@@ -288,8 +297,8 @@ def write_table(points, training_mean_errors, output_file):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--results", nargs="+", type=Path,
-                        default=[Path("results/public"), Path("results/public_otsu")],
-                        help="results folders that contain summary.json (max 3)")
+                        default=[Path("results/dark_smooth"), Path("results/darkness"), Path("results/public_otsu")],
+                        help="results folders, run_baseline.py or measure_*.py output (max 3)")
     parser.add_argument("--names", nargs="+", help="display names, one per results folder")
     parser.add_argument("--data", type=Path, default=Path("data/processed"))
     parser.add_argument("--output", type=Path, default=Path("figures"))
@@ -300,7 +309,10 @@ def main():
         parser.error("At most 3 results folders: more colors would be hard to tell apart")
     if args.names and len(args.names) != len(args.results):
         parser.error("Give exactly one name per results folder")
-    names = args.names or [common.method_name(folder) for folder in args.results]
+
+    # Translate measure_*.py folders into the starter's format if needed.
+    folders = [common.ready_results_folder(folder, args.data) for folder in args.results]
+    names = args.names or [common.method_name(folder) for folder in folders]
 
     # Color follows the method, in the order the folders were given.
     method_colors = {}
@@ -308,7 +320,7 @@ def main():
         method_colors[name] = common.METHOD_COLORS[index]
 
     pixels = common.pixels_per_region(args.data)
-    points, training_mean_errors = collect_points(args.results, names, pixels, args.data)
+    points, training_mean_errors = collect_points(folders, names, pixels, args.data)
 
     # Every folder should report the same training-mean error (same data, same folds).
     if len({round(e, 6) for e in training_mean_errors}) > 1:

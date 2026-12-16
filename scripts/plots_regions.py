@@ -9,9 +9,12 @@ One panel per method, so methods can be compared row by row.
 It also writes a table with the same numbers, plus the starter quality gate's
 predicted risk, so we can spot "confident errors" (low predicted risk, big error).
 
-Run from the repository root (after scripts/run_baseline.py):
+Run from the repository root:
     python scripts/plots_regions.py
     python scripts/plots_regions.py --results results/public results/public_otsu
+
+Default: step 3 (results/dark_smooth), step 2 (results/darkness) and the starter's
+Otsu run (results/public_otsu). measure_*.py folders are translated first (plots_convert.py).
 
 Needs the policies always_low and always_high in roi_results.csv.
 Saves figures/regions.png and figures/region_table.md.
@@ -89,7 +92,8 @@ def draw_panel(ax, rows, layout, title):
 
 def draw_figure(results_folders, names, layout, output_file):
     """Small multiples: one panel per method, regions on the shared vertical axis."""
-    figure, axes = plt.subplots(1, len(results_folders), figsize=(6 * len(results_folders) + 2.5, 6.8),
+    figure_width = 4.6 * len(results_folders) + 3.5  # inches: 4.6 per panel + room for region names
+    figure, axes = plt.subplots(1, len(results_folders), figsize=(figure_width, 6.8),
                                 sharey=True, squeeze=False)
     axes = axes[0]
     highest_error = 0.0
@@ -121,11 +125,19 @@ def draw_figure(results_folders, names, layout, output_file):
                 "Each row is one region (fast-scan dwell in brackets). Dark dot left of light dot = the slow scan helped. "
                 "Numbers: figures/region_table.md.",
                 fontsize=8.5, color=common.SECONDARY_TEXT_COLOR)
-    figure.subplots_adjust(left=0.24, right=0.98, top=0.84, bottom=0.14, wspace=0.06)
+    # Keep about 3.3 inches on the left for the region names, whatever the width.
+    figure.subplots_adjust(left=3.3 / figure_width, right=0.98, top=0.84, bottom=0.14, wspace=0.06)
     output_file.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(output_file, dpi=200)
     plt.close(figure)
     print(f"Saved {output_file}")
+
+
+def risk_text(row):
+    """The predicted risk as text, or a dash if the method has no risk score yet."""
+    if row["low_risk_score_pp"] == "":
+        return "–"
+    return f"{float(row['low_risk_score_pp']):.1f}"
 
 
 def write_table(results_folders, names, layout, output_file):
@@ -146,13 +158,13 @@ def write_table(results_folders, names, layout, output_file):
             fast_row = rows_for(rows, "always_low")[roi]
             slow_row = rows_for(rows, "always_high")[roi]
             cells += [f"{fast_row['error_pp']:.1f}", f"{slow_row['error_pp']:.1f}",
-                      f"{float(fast_row['low_risk_score_pp']):.1f}"]
+                      risk_text(fast_row)]
         lines.append("| " + " | ".join(cells) + " |")
 
     notes = [
         "",
         "fast err / slow err: |predicted - reference| carbide fraction, measured on the fast / slow BSE scan.",
-        "gate risk: the starter quality gate's predicted error from the fast scan (no labels used).",
+        "gate risk: the method's predicted error from the fast scan (no labels used); – = no risk score yet.",
         "A confident error is a region with low gate risk but a large real error.",
         "Made by scripts/plots_regions.py. Do not edit by hand; rerun the script.",
     ]
@@ -163,18 +175,21 @@ def write_table(results_folders, names, layout, output_file):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--results", nargs="+", type=Path,
-                        default=[Path("results/public"), Path("results/public_otsu")])
+                        default=[Path("results/dark_smooth"), Path("results/darkness"), Path("results/public_otsu")])
     parser.add_argument("--names", nargs="+", help="display names, one per results folder")
     parser.add_argument("--data", type=Path, default=Path("data/processed"))
     parser.add_argument("--output", type=Path, default=Path("figures"))
     args = parser.parse_args()
     if args.names and len(args.names) != len(args.results):
         parser.error("Give exactly one name per results folder")
-    names = args.names or [common.method_name(folder) for folder in args.results]
+
+    # Translate measure_*.py folders into the starter's format if needed.
+    folders = [common.ready_results_folder(folder, args.data) for folder in args.results]
+    names = args.names or [common.method_name(folder) for folder in folders]
 
     layout = region_layout(common.load_regions(args.data))
-    draw_figure(args.results, names, layout, args.output / "regions.png")
-    write_table(args.results, names, layout, args.output / "region_table.md")
+    draw_figure(folders, names, layout, args.output / "regions.png")
+    write_table(folders, names, layout, args.output / "region_table.md")
 
 
 if __name__ == "__main__":

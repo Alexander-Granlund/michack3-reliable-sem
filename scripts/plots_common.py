@@ -12,6 +12,8 @@ import csv
 import json
 from pathlib import Path
 
+import plots_convert
+
 # ---------------------------------------------------------------------------
 # Colors. Checked with a colorblind-safety tool (no guessing).
 # One color per METHOD, always in this order. At most 3 methods per figure,
@@ -38,10 +40,12 @@ POLICY_NAMES = {
     "quality_gate_abstain": "Quality gate + abstain",
 }
 
-# Nicer names for the starter's two measurement methods.
+# Nicer names for the measurement methods (starter and ours).
 METHOD_NAMES = {
     "fitted": "Starter fitted threshold",
     "otsu": "Starter Otsu",
+    "darkness": "Darkness only (step 2)",
+    "dark_smooth": "Darkness + smoothness (step 3)",
 }
 
 
@@ -50,6 +54,25 @@ def policy_label(policy_code):
     if policy_code in POLICY_NAMES:
         return POLICY_NAMES[policy_code]
     return policy_code.replace("_", " ")
+
+
+def ready_results_folder(folder, data_folder):
+    """Return a folder that has roi_results.csv + summary.json for this method.
+
+    - A starter-style folder (made by run_baseline.py) is used as it is.
+    - A measure_*.py folder (has bse_low.csv) is translated first, every time,
+      so the plots never show old numbers after the measurement is rerun.
+    """
+    folder = Path(folder)
+    if plots_convert.is_measurement_folder(folder):
+        return plots_convert.convert(folder, data_folder)
+    if not (folder / "summary.json").exists():
+        raise FileNotFoundError(
+            f"No results in {folder}. Run the method first, e.g. "
+            "python scripts/measure_dark_smooth.py (and again with bse_high), "
+            "or python scripts/run_baseline.py --method otsu --output results/public_otsu --abstain"
+        )
+    return folder
 
 
 def load_summary(results_folder):

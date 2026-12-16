@@ -248,3 +248,22 @@ Scripts `scripts/plots_*.py`, output and how-to in `figures/` (see `figures/READ
    AsCast_Detail_Nital; one helpful extra view, Q980_9h_AC_Overview_Nital).
 5. Freeze the method's settings before the final held-out run and note the time here (point 1), since some design choices
    were made after looking at all 12 regions.
+
+## 2026-12-16 (afternoon): Worker 2, figures now show Alexander's step 2 and step 3
+
+`scripts/plots_convert.py` translates a `measure_*.py` folder (`bse_low.csv` + `bse_high.csv`) into the starter format
+(policies `always_low`, `always_high`; every region accepted, no IoU, no risk score), using the starter's own `summarize()`.
+`plots_tradeoff.py` and `plots_regions.py` call it automatically. Their default is now step 3, step 2 and starter Otsu;
+the starter-only version is `--results results/public results/public_otsu`. How-to in `figures/README.md`.
+- Reran Alexander's four runs on this computer: step 2 9.95 / 9.42 pp, step 3 11.37 / 4.52 pp (fast / slow BSE). Same as his.
+- **Request to Alexander:** the measure scripts round every region to 0.1 before saving, so our tables can show 9.96 where
+  the script printed 9.95. Could the CSV keep unrounded values (round only when printing)? Then the report has one number.
+
+**What the per-region figure shows** (numbers from `figures/region_table.md`)
+- Step 3 fixes the worst region: AsCast_Detail_Nital 48.4 pp with step 2 (both scans) -> 14.7 fast / 2.1 slow.
+- Step 3 on the fast scan fails on all 4 Q980_9h_AC regions (15.0-27.4 pp); the slow scan brings all 4 to 4.7 pp or less.
+  Step 2 gets 0.9-6.6 pp there with either scan. Fits the Dec 15 note that smoothness is unreliable on fast scans.
+- Step 3 on the slow scan: 10 of 12 regions within 5 pp. The 2 misses are AsCast_Detail_Vilella (10.6) and
+  Q980_0h_WC_Overview_Nital (13.0); the second is also the hardest region for step 2 (23.7 / 22.4) and starter Otsu (27.0 / 27.0).
+- So the Dec 15 idea "fast BSE with darkness; when unsure, ask for slow BSE and use darkness + smoothness" matches these
+  numbers. Not tested as a policy yet: it needs a label-free "unsure" signal, chosen on training specimens only.
