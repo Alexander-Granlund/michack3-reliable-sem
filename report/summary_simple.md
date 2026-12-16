@@ -8,7 +8,7 @@
 
 ## Abstract
 
-We measure the carbide area fraction in SEM images of high-chromium cast iron. For each spot we also decide whether the fast, noisy scan is good enough, or whether a slow, clean scan is worth its cost. On the fast scan, we measure darkness with a cut-off chosen per image (9.95 percentage points mean error, against 14.26 for guessing the training average). Two warning lights, computed from the fast scan alone, decide when to buy the slow scan. There we add a second clue, smoothness (4.52 points). Tested by holding out one specimen at a time, buying the slow scan only for the most worrying region of each specimen (3 of 12) gives 5.29 points, against 8.59 for random picks, at 28% of the beam time of always scanning slowly.
+We measure how much of each SEM photo of high-chromium cast iron is carbide (the carbide area fraction). For each region we also decide if the fast, noisy photo is good enough, or if a slow, clean photo is worth buying. On the fast photo we use darkness: the computer picks a cut-off for each photo, and darker pixels count as carbide. This is 9.95 percentage points off on average, against 14.26 for just guessing the average of the training specimens. On the slow photo we add a second clue, smoothness, and the error falls to 4.52 points. Two warning lights, computed from the fast photo alone, tell us which slow photos to buy. We always test on a specimen the method has never seen. With one slow photo per specimen (3 of 12), the error is 5.29 points, while random picks give 8.59. This takes 28% of the beam time of buying every slow photo.
 
 ## 1. Problem and data
 
