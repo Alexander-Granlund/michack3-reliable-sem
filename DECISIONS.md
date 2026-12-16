@@ -608,3 +608,9 @@ numbers in `figures/results_table.md` (all 6 decision policies: MAE, cost and wr
 - **Does that matter? Not for the carbide %.** Using the full-size masks, the true carbide % of the area the fast photo really
   shows differs from our answer key by at most 0.4 pp (average 0.13 pp). IoU of fast answers may come out slightly too low in
   those two regions; not measured.
+
+## 2026-12-16 (evening): Licence for our own code (Worker 1)
+
+**Decision (Alexander, also for Bogdan, Dec 16): our additions are MIT, like the starter.** Until now `LICENSE` covered only the
+starter's code. Both our names are now in `LICENSE` and `CITATION.cff`; the starter's copyright line stays, as MIT requires, and
+the starter and the HCCI dataset are listed as references. The dataset and the photos from it in `figures/` stay CC BY 4.0.

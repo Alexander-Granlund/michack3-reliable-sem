@@ -1,6 +1,7 @@
 MIT License
 
-Copyright (c) 2026 MicHack3 challenge contributors
+Copyright (c) 2026 MicHack3 challenge contributors (starter code)
+Copyright (c) 2026 Alexander Granlund and Bogdan Olsson (our additions)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -20,5 +21,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-This license applies to starter code and documentation only. The HCCI dataset
-is separately licensed CC BY 4.0 by its original creators; see data/README.md.
+This license applies to the starter code and documentation and to our additions.
+The HCCI dataset, including the photos from it shown in figures/, is separately
+licensed CC BY 4.0 by its original creators; see data/README.md.
