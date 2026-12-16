@@ -55,7 +55,7 @@ python scripts/plots_video_scene6.py    # our limits, the GitHub link, the credi
 
 | File | Made by | Shows |
 |---|---|---|
-| `tradeoff.png`, `tradeoff_table.md` | `plots_tradeoff.py` | **The main figure the challenge asks for.** Error vs cost. Ours: always fast scan, the worry order (Alexander's step 8b: the slow scan for the 1, 2 or 3 most worrying regions of each specimen, triangles on a line), the trust rule (step 6, one region at a time, star) and always slow scan. Each choice is compared with a random choice that buys the same number of slow scans per held-out specimen (hollow diamonds = exact average over all random picks; band or bar = seeds 0-19). The starter (Otsu + quality gate) is drawn the same way. Coverage is 100% everywhere except the starter's quality gate + abstain, which is off the chart and labeled. The table also has the best possible choice (uses the answers). |
+| `tradeoff.png`, `tradeoff_table.md` | `plots_tradeoff.py` | **The main figure the challenge asks for.** Error vs cost. Ours: always fast scan, the worry order (Alexander's step 8b: the slow scan for the 1, 2 or 3 most worrying regions of each specimen, triangles on a line), the trust rule (step 6, one region at a time, star) and always slow scan. Each choice is compared with a random choice that buys the same number of slow scans per held-out specimen (hollow diamonds = exact average over all random picks; band or bar = from the lowest to the highest error of all possible random picks). The starter (Otsu + quality gate) is drawn the same way. Coverage is 100% everywhere except the starter's quality gate + abstain, which is off the chart and labeled. The table also has the best possible choice (uses the answers). |
 | `examples.png` | `plots_examples.py` | What the trust rule decided on 3 held-out regions, fast scan on top, slow scan below: a warning light is on and the slow scan fixes the first guess (AsCast_Detail_Nital); both lights are calm and the fast answer is accepted (Q980_0h_WC_Overview_Vilella); the slow scan is bought but the answer is still 13 pp off (Q980_0h_WC_Overview_Nital; 87% of its wrongly added pixels are retained austenite, from the 7-class mask). Masks rebuilt and checked against `decisions.csv`. |
 | `regions.png`, `region_table.md` | `plots_regions.py` | All 12 regions: error with the fast and with the slow scan. Ring = the answer our trust rule or the starter's quality gate kept. It also shows the false alarms on Q980_9h_AC (slow scan bought for 3 regions whose fast answer was already within 5 pp). The table adds each method's risk score (ours: the worry score). |
 | `warnings.png`, `warnings_table.md` | `plots_warnings.py` | Alexander's two warning lights (nudge, step 5a; disagree, step 5c) against the real error of the first guess, and "accept the calmest regions first" for both lights and the worry score (max of both) vs best possible and random order. A diagnostic over all 12 regions. |
@@ -99,17 +99,24 @@ The same colours on every picture: **blue fill** = what the computer calls carbi
 - **Cost**: dwell time × pixels for every scan taken, divided by the pixels: µs of beam time per
   pixel. The fast scan (0.3 or 0.5 µs) is always taken first, so a slow scan (10 µs) adds to it.
 - **Random control**: buys exactly as many slow scans per held-out specimen as the policy it is
-  compared with, for random regions. We show the exact average over all random picks (no dice) and
-  the range over seeds 0-19 with the starter's own procedure (`budget_matched_random`,
-  docs/evaluation.md point 10). The starter is shown the same way; its single benchmark seed (17)
-  is in the tables. Both are computed from the rows by `plots_random_seeds.py`.
+  compared with, for random regions. We show the exact average over all random picks (no dice),
+  the range of all possible random picks, and the range over seeds 0-19 with the starter's own
+  procedure (`budget_matched_random`, docs/evaluation.md point 10). The starter is shown the same
+  way; its single benchmark seed (17) is in the tables. All are computed from the rows by
+  `plots_random_seeds.py`.
   **The seeds range is narrower than the real range of random picks.** The starter's procedure uses
   the same seed in every fold, so the picks in the three specimens are tied together and the 20
   seeds give only 4 to 6 different outcomes. `results_table.md` therefore also covers ALL possible
   random picks (64 ways to give one slow scan per specimen): it gives their lowest and highest MAE,
-  and how many of them have a lower MAE than the choice they are compared with. The band and the
-  bars in `tradeoff.png`, and the seeds columns of `tradeoff_table.md` and
-  `trust_rule_decisions.md`, still show the seeds range.
+  and how many of them have a lower MAE than the choice they are compared with.
+  **The band and the thin bars in `tradeoff.png` show all possible random picks** (Alexander's
+  decision on Dec 16): they reach from the luckiest to the unluckiest pick, the same numbers as the
+  column "Random: all possible picks, min–max MAE" of `results_table.md`. So a worry-order point
+  cannot be below the band, and a star cannot be below its bar: the lower end is the best possible
+  choice with the same slow scans. Our worry-order line lies in the lower part of the band.
+  Between the three worry-order points the band is only a straight line; a rule that buys different
+  numbers of slow scans per specimen (the trust rule) has its own range, its bar. The seeds columns
+  of `tradeoff_table.md` and `trust_rule_decisions.md` still show the seeds range.
 - **Best possible**: the same number of slow scans per held-out specimen, given to the regions where
   the slow scan lowers the error most. It needs the answers, so it is a ceiling, not a method.
 - **Worry order vs trust rule**: the worry order ranks the 4 regions of a specimen together

@@ -11,13 +11,23 @@ For every method (ours and the starter) the figure shows:
     a "batch allocation policy", docs/evaluation.md point 5),
   - the fair control: a random choice with exactly the same number of slow scans
     per held-out specimen (hollow diamond: exact average over all random picks).
-    For the worry order the diamonds are on a dashed line with a light band for
-    seeds 0-19; next to a star, a thin bar shows seeds 0-19,
-  - in the table only (the chart has no room for it): the best possible choice
-    with the same number of slow scans. It uses the answers, so it is not a
-    method: it is the best any warning light could do.
-A point below the dashed line picked better regions than chance; below the
-band, it beat even the luckiest of the 20 seeds.
+    For the worry order the diamonds are on a dashed line with a light band;
+    next to a star there is a thin bar. Band and bar reach from the lowest to
+    the highest error of ALL possible random picks (every way to place, in each
+    specimen, as many slow scans as the policy bought there; see
+    all_random_picks in plots_random_seeds.py). Until Dec 16 they showed seeds
+    0-19 only, which are just 4 to 6 different picks (DECISIONS.md, Worker 2
+    note on the random control),
+  - the best possible choice with the same number of slow scans: it has no
+    marker (the chart has no room), but it is the lower edge of the band at a
+    worry-order point and the lower end of a bar. Its numbers are in the table.
+    It uses the answers, so it is not a method: it is the best any warning
+    light could do.
+A point below the dashed line picked better regions than the average random
+pick. A worry-order point cannot be below the band, and a star cannot be below
+its bar: the lower end is the luckiest pick there is. Between the worry-order
+points the band is only a straight line. How many random picks beat each point
+is in figures/results_table.md.
 
 Coverage (the share of regions that get an answer) is 100% for every point
 except the starter's "quality gate + abstain". Its error is far above the rest,
@@ -49,7 +59,8 @@ from matplotlib.ticker import MaxNLocator
 from matplotlib.transforms import ScaledTranslation
 
 import plots_common as common
-from plots_random_seeds import SEEDS, best_possible_result, exact_random_result, random_seed_range, seed_results
+from plots_random_seeds import (SEEDS, all_random_picks, best_possible_result, exact_random_result, random_seed_range,
+                                seed_results)
 
 # What a policy does decides its marker. The legend and the table follow this order.
 ROLE_ORDER = ["fast", "ranked", "rule", "random", "best", "slow", "abstain", "other"]
@@ -70,7 +81,7 @@ FIGURE_HEIGHT = 5.0
 FONT_SIZE = 7.5  # points; still readable when the figure fills the page width
 MARKER_SIZE = 7
 STAR_SIZE = 11  # a star looks smaller than a circle of the same size
-BAND_OPACITY = 0.14  # the seed band is a light tint of the method color
+BAND_OPACITY = 0.14  # the band of the random picks is a light tint of the method color
 DODGE_POINTS = 9  # a rule's random control is drawn this far right of it (same cost, on the page only)
 DASHED = (0, (4, 2.5))
 
@@ -99,7 +110,8 @@ def make_point(method, policy, role, result, slow_scans, pixels):
         "result": result,
         "slow_scans": slow_scans,
         "count": common.worry_count(policy),  # slow scans per specimen (worry order only)
-        "seed_range": None,
+        "seed_range": None,  # random control only: lowest and highest MAE of seeds 0-19 (table column)
+        "picks_range": None,  # random control only: lowest and highest MAE of ALL random picks (band or bar)
         "note": "",
         "error_pp": result["mae_pp"],
         "cost": result["cost_proxy"] / pixels,  # µs of beam time per pixel
@@ -133,7 +145,7 @@ def collect_points(folder, name, pixels, data_folder):
             bar_to_beat = result["mae_pp"]  # not a point: it becomes the dashed bar-to-beat line
             continue
         if code == "random_upgrade":
-            continue  # replaced below: exact average over all random picks, plus seeds 0-19
+            continue  # replaced below: exact average and range of all random picks, plus seeds 0-19
         if result["mae_pp"] is None:
             print(f"Skipping {name} / {code}: it accepted no region, so it has no error")
             continue
@@ -144,6 +156,8 @@ def collect_points(folder, name, pixels, data_folder):
                                       slow_scans[code], pixels)
             seeds = random_seed_range(rows, regions, code)
             random_point["seed_range"] = (seeds["min"], seeds["max"])
+            all_picks = all_random_picks(rows, regions, code)
+            random_point["picks_range"] = (all_picks["min"], all_picks["max"])
             if code == "quality_gate":
                 random_point["note"] = benchmark_note
             points.append(random_point)
@@ -200,7 +214,7 @@ def label_place(point, bar_to_beat):
 
 
 def draw_lines(ax, points, color):
-    """Lines of one method: worry order (solid) and its random control (dashed + seed band).
+    """Lines of one method: worry order (solid) and its random control (dashed + band of all random picks).
 
     Both start at 'always fast' and end at 'always slow': with no or all slow
     scans there is nothing to choose, so the two meet there.
@@ -214,8 +228,10 @@ def draw_lines(ax, points, color):
         costs = [p["cost"] for p in path]
         ax.plot(costs, [p["error_pp"] for p in path], color=color, linewidth=width, linestyle=style, zorder=2)
         if role == "random":
-            lowest = [p["seed_range"][0] if p["seed_range"] else p["error_pp"] for p in path]
-            highest = [p["seed_range"][1] if p["seed_range"] else p["error_pp"] for p in path]
+            # The band: from the luckiest to the unluckiest of all random picks. At 'always fast'
+            # and 'always slow' there is only one way to pick, so the band closes to a point there.
+            lowest = [p["picks_range"][0] if p["picks_range"] else p["error_pp"] for p in path]
+            highest = [p["picks_range"][1] if p["picks_range"] else p["error_pp"] for p in path]
             ax.fill_between(costs, lowest, highest, color=color, alpha=BAND_OPACITY, linewidth=0, zorder=1)
 
 
@@ -227,7 +243,7 @@ def draw_figure(points, bar_to_beat, method_colors, output_file):
 
     # Which points fit on the chart. Abstain points far above are drawn at the top edge.
     on_chart = [p for p in points if p["role"] != "abstain"]
-    y_top = max(max(p["error_pp"], p["seed_range"][1] if p["seed_range"] else 0) for p in on_chart) * 1.12
+    y_top = max(max(p["error_pp"], p["picks_range"][1] if p["picks_range"] else 0) for p in on_chart) * 1.12
     if bar_to_beat is not None:
         y_top = max(y_top, bar_to_beat * 1.12)
     if any(p["error_pp"] > y_top for p in points):
@@ -247,11 +263,12 @@ def draw_figure(points, bar_to_beat, method_colors, output_file):
         if off_chart:
             y = y_top  # drawn at the top edge, real number in the label
 
-        # A rule's random control is drawn a little to the right of the rule, with a bar for seeds 0-19.
+        # A rule's random control is drawn a little to the right of the rule, with a thin bar
+        # from the luckiest to the unluckiest of all random picks.
         dodge = DODGE_POINTS if role == "random" and point["count"] is None else 0
         on_page = ax.transData + ScaledTranslation(dodge / 72, 0, figure.dpi_scale_trans)
-        if dodge and point["seed_range"]:
-            ax.plot([point["cost"]] * 2, point["seed_range"], transform=on_page, color=color,
+        if dodge and point["picks_range"]:
+            ax.plot([point["cost"]] * 2, point["picks_range"], transform=on_page, color=color,
                     linewidth=2.2, alpha=0.3, solid_capstyle="butt", zorder=2)
         hollow = role == "random"  # the control is drawn open, the policies filled
         size = STAR_SIZE if role == "rule" else MARKER_SIZE - (1 if hollow else 0)
@@ -315,8 +332,8 @@ def draw_figure(points, bar_to_beat, method_colors, output_file):
                 "Each specimen held out in turn; MAE averaged per specimen, then over the 3 specimens. "
                 "Lower is better.",
                 color=common.SECONDARY_TEXT_COLOR, va="top")
-    notes = ("Random choice: diamond = exact average over all random picks with the same number of slow scans "
-             f"per specimen;\nband or bar = range over seeds {SEEDS[0]}-{SEEDS[-1]}.")
+    notes = ("Random choice, same number of slow scans per specimen: diamond = exact average of all possible "
+             "random picks;\nband or bar = their full range, from lowest to highest error.")
     if any(p["role"] == "rule" for p in points):
         notes += " A rule's random choice is drawn just right of its star (same cost)."
     figure.text(0.085, 0.012, notes, fontsize=FONT_SIZE - 1, color=gray, linespacing=1.4)
@@ -346,7 +363,12 @@ def table_policy_name(point):
 
 
 def write_table(points, bar_to_beat, output_file):
-    """Write the plotted numbers as a Markdown table, one row per point."""
+    """Write the plotted points as a Markdown table, one row per point.
+
+    The ends of the band and of the bars are not in this table (they are in
+    figures/results_table.md). Its last column is the range over seeds 0-19
+    (docs/evaluation.md point 10).
+    """
     specimens = []
     for point in points:
         for entry in point["result"]["per_specimen"]:
