@@ -585,3 +585,26 @@ Q980_0h_WC_Overview_Nital the veto really does erase austenite (13.0 → 6.1 pp 
 
 **What this changes:** nothing in the method or its numbers (5.29 pp with 3 slow photos, 4.52 pp with all 12). Smooth austenite
 stays our known blind spot.
+
+## 2026-12-16 (evening): Pre-submission check, fairness and photo positions (Worker 1)
+
+No method or result changed. Checked in a fresh clone with a new environment: all our `measure_*` and `trust_*` scripts give the
+numbers in `figures/results_table.md` (all 6 decision policies: MAE, cost and wrong stops identical).
+
+- **The hidden answers cannot leak into our decisions, now tested automatically** (`tests/test_our_method.py`). The test turns the
+  hidden specimen's answers upside down and checks that no setting, limit, guess or decision changes. It runs on made-up photos,
+  and it does fail when we plant a leak on purpose.
+- **What the test cannot show:** we designed the method itself (the smoothness clue, the two lights, "take the bigger one") after
+  looking at numbers from all 12 regions. Also, the limits N and D are picked on training errors that use blur and weight picked on
+  those same training regions, so those training errors are a bit too good. That is not a leak from the hidden specimen, but it
+  can make N and D less well chosen. We did not test how much.
+- **Credit we had missed:** the nudge light is the same idea as the starter's `stability` feature (cut-off ±0.04, one of the three
+  inputs of its quality gate, `src/reliable_sem/core.py`). Now credited in README and `trust_nudge.py`.
+- **The photos of one region are not perfectly on top of each other.** This corrects the Dec 15 note "the 4 photos are also lined up
+  with each other", which was judged by eye. Measured by matching edges (one-off check, no code added): the fast BSE photo is
+  within about 7 pixels of the slow one in 10 of 12 regions, but about 15 pixels off in Q980_0h_WC_Overview_Nital and 11 in
+  Q980_9h_AC_Detail_Nital (of 1024). The slow SE photo is within about 7 pixels in 11 of 12 (AsCast_Detail_Nital about 18, a weak
+  match).
+- **Does that matter? Not for the carbide %.** Using the full-size masks, the true carbide % of the area the fast photo really
+  shows differs from our answer key by at most 0.4 pp (average 0.13 pp). IoU of fast answers may come out slightly too low in
+  those two regions; not measured.
