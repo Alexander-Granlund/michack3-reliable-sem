@@ -339,3 +339,31 @@ so it is a diagnostic: thresholds and any combination must be chosen on training
 - Accepting the calmest first guesses (12 regions pooled): with the disagree light the accepted error stays below random order
   (about 9.95 pp) at every coverage under 100%; with the nudge light it is above random from 17% to 67% coverage, because our
   worst region is its 2nd calmest.
+
+## 2026-12-16: Trust rule "fast first, slow if unsure" (Worker 1, steps 5-6)
+
+**Warning lights** (computed from the fast BSE photo only; real errors used only to check them):
+- 5a, nudge test (`scripts/trust_nudge.py`): move the Otsu cut-off ±0.04 and see how much the carbide % moves.
+  Catches Q980_0h_WC_Overview_Nital (warning 24.1, error 23.7) but **misses AsCast_Detail_Nital** (warning 2.6, error 48.4):
+  the split there is very clean, just the wrong split (black outlines vs everything). It checks "is the split clean?", not "is it right?".
+- 5c, two methods disagree (`scripts/trust_disagree.py`): |darkness-only − darkness+smoothness| on the same fast photo.
+  **Catches AsCast_Detail_Nital** (13.7% vs 47.3%, top warning) but misses Q980_0h_WC_Overview_Nital (both methods fooled alike).
+  False alarms on Q980_9h_AC, where smoothness fails on fast photos. The two lights catch different failures.
+
+**Rule (step 6, `scripts/trust_rule.py`):** fast guess = darkness only; if nudge > N OR disagree > D, buy slow BSE and use darkness+smoothness.
+N, D picked per fold on the 2 training specimens: lowest training error while buying slow photos for at most half the regions.
+The rule decides region by region (sequential, not a batch ranking).
+
+| Policy (MAE, pp; per specimen then averaged) | Slow photos | MAE |
+|---|---:|---:|
+| Always fast | 0 / 12 | 9.95 |
+| **Our trust rule** | 7 / 12 | **6.03** |
+| Random upgrade, same number of slow photos per specimen (exact average over all random picks) | 7 / 12 | 7.61 |
+| Always slow | 12 / 12 | 4.52 |
+
+- Beating random at the same number of photos shows the lights pick the *right* regions, not just more of them.
+- Worst single error drops from 48.4 (always fast) to 13.0 pp.
+- Caveats: Q980_9h_AC bought 4/4 slow photos (budget only applies when choosing N, D on training);
+  AsCast_Detail_Vilella got worse with the slow photo (0.1 → 10.6, smooth austenite); only 3 specimens, so numbers are shaky.
+- Still to do (from Worker 3's notes/03): sweep several budgets for a curve, report wrong-stop rate (accepted with error > 5 pp),
+  add "give up" (abstain), and write results in the starter format so Worker 2's figures pick them up.
