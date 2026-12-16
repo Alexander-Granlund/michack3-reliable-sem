@@ -47,7 +47,7 @@ Errors are in percentage points ("points"). In the table they are averaged withi
 
 *Deciding one region at a time is harder.* The trust rule beats random on average (6.03 against 7.61), but not every random run (best: 5.05).
 
-*They miss the medium mistakes.* With three slow photos, half of the answers are still wrong stops, about the same as for random picks (48%). For the trust rule, random does better here (38% against 50%).
+*The lights miss the medium mistakes.* With three slow photos, half of the answers are still wrong stops, about the same as for random picks (48%). For the trust rule, random does better here (38% against 50%).
 
 ![Figure 1](../figures/tradeoff.png)
 *Figure 1. Mean error against beam time. Blue: ours. Orange: starter. Diamonds and shaded band: random picks.*
