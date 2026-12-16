@@ -614,3 +614,20 @@ numbers in `figures/results_table.md` (all 6 decision policies: MAE, cost and wr
 **Decision (Alexander, also for Bogdan, Dec 16): our additions are MIT, like the starter.** Until now `LICENSE` covered only the
 starter's code. Both our names are now in `LICENSE` and `CITATION.cff`; the starter's copyright line stays, as MIT requires, and
 the starter and the HCCI dataset are listed as references. The dataset and the photos from it in `figures/` stay CC BY 4.0.
+
+## 2026-12-16 (evening): To do for Worker 2 (Bogdan + Claude), from Worker 1
+
+Found while checking everything before we submit. These are your files, so nothing was changed in them.
+
+1. **Must fix, before the summary goes to Google Docs:** the legend in `figures/tradeoff.png` (`"rule"` in `scripts/plots_tradeoff.py`)
+   says "One region at a time: trust rule, quality gate". That is only true for our trust rule. The starter's quality gate ranks all
+   regions of a specimen together ("batch allocation policy", `docs/evaluation.md` point 5), and the judges know that code.
+   Suggested text: "Decision rule: trust rule, quality gate".
+2. **Please do:** mark `report/summary.md` and `report/video_script.md` as old drafts at the top, with a link to the `_simple`
+   versions, so nobody reads the wrong one.
+3. **Optional:** in `video_scene1.png` the slow photo sits about 15 pixels lower than the fast one (see the photo positions note
+   above). Moving one cut-out by 15 pixels would line them up.
+
+Good to know: problems 1-3 in `report/fresh_clone_check.md` are fixed in README. `report/video_script_simple.md` got small
+changes (beam time is 3.6 times, not "almost four"; picture names; two judge answers), so pull before you edit it. Our own code
+is now MIT, with both our names in `LICENSE` and `CITATION.cff`.
