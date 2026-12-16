@@ -30,11 +30,33 @@ Every setting below is chosen on the two training specimens only.
 
 *Deciding.* **Worry order:** each specimen buys the slow photo for its k most worrying regions (k = 1, 2, 3). **Trust rule:** decide one region at a time, and buy the slow photo if nudge > N or disagree > D. N and D are chosen on training, allowing at most half of the regions to be upgraded. Our method always reports a number. It never gives up.
 
+## 3. Results
+
+Errors are in percentage points ("points"). In the table they are averaged within each held-out specimen, then over the three. "Random" buys the same number of slow photos per specimen but picks the regions blindly. A *wrong stop* is an answer more than 5 points off.
+
+| Policy | Slow photos | Beam time (µs/pixel) | Mean error | Random picks | Wrong stops |
+|---|---:|---:|---:|---:|---:|
+| Starter (Otsu), always fast | 0 / 12 | 0.40 | 15.67 | – | 75% |
+| Ours, always fast | 0 / 12 | 0.40 | 9.95 | – | 58% |
+| **Worry order, 1 per specimen** | **3 / 12** | **2.90** | **5.29** | **8.59** | **50%** |
+| Worry order, 2 per specimen | 6 / 12 | 5.40 | 4.61 | 7.24 | 33% |
+| Trust rule | 7 / 12 | 6.23 | 6.03 | 7.61 | 50% |
+| Ours, always slow | 12 / 12 | 10.40 | 4.52 | – | 17% |
+
+*The warning lights find the big mistakes.* Our two largest fast-photo errors were both ranked most worrying in their specimen. The slow photo cut them from 48.4 to 2.1 points and from 23.7 to 13.0. That is why three slow photos are enough to reach 5.29 points. The luckiest of 20 random runs reached 5.97.
+
+*Deciding one region at a time is harder.* The trust rule beats random on average (6.03 against 7.61), but not every random run (best: 5.05).
+
+*They miss the medium mistakes.* With three slow photos, half of the answers are still wrong stops, about the same as for random picks (48%). For the trust rule, random does better here (38% against 50%).
+
+![Figure 1](../figures/tradeoff.png)
+*Figure 1. Mean error against beam time. Blue: ours. Orange: starter. Diamonds and shaded band: random picks.*
+
 ---
 
-**Parts 4-6 still to write: results, limits, credits.**
+**Parts 5-6 still to write: limits (with what did not work), credits.**
 
 Handover notes for whoever continues:
-- Planned parts: 3. Results (small table from `figures/results_table.md` + `figures/tradeoff.png`, random comparison with the same number of slow photos; trust rule 6.03 vs 7.61; worst error 48.4 → 13.0), 4. What didn't work (give-up / abstain, DECISIONS step 7; SE fix, DECISIONS "Worker 2, SE fix": third clue no gain, veto 3.06 not stable under the stress test), 5. Limits + credits (3 specimens / 6 spots; austenite blind spot: smooth, dark only in Q980_0h_WC, bright in AsCast; area numbers can hide cancelling mistakes; proxy cost; single microscope; credits: starter DL4EM/michack3-reliable-sem (MIT), HCCI dataset Bachmann et al. Zenodo 10.5281/zenodo.21931379 (CC BY 4.0), Goldstein et al. 2018, Otsu 1979, AI assistants Claude + Gemini).
+- Planned parts: 4. What didn't work (give-up / abstain, DECISIONS step 7; SE fix, DECISIONS "Worker 2, SE fix": third clue no gain, veto 3.06 not stable under the stress test), 5. Limits + credits (3 specimens / 6 spots; austenite blind spot: smooth, dark only in Q980_0h_WC, bright in AsCast; area numbers can hide cancelling mistakes; proxy cost; single microscope; credits: starter DL4EM/michack3-reliable-sem (MIT), HCCI dataset Bachmann et al. Zenodo 10.5281/zenodo.21931379 (CC BY 4.0), Goldstein et al. 2018, Otsu 1979, AI assistants Claude + Gemini).
 - SE veto decision: assumed "keep it out, write it up" (Alexander had not tapped the card yet at 17:40).
 - Pace: one part at a time; explain new words; check Alexander can say the key point back.
