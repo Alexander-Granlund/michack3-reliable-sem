@@ -6,7 +6,9 @@
 
 A challenge for [Microscopy Hackathon 3](https://kaliningroup.github.io/mic_hackathon_3/). Measure the **eutectic-carbide area fraction** in high-chromium cast iron, then decide whether to accept the measurement, request another recorded view, or abstain.
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/DL4EM/michack3-reliable-sem/blob/main/notebooks/01_getting_started.ipynb) **or [run locally](#run-locally)**
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Alexander-Granlund/michack3-reliable-sem/blob/main/notebooks/01_getting_started.ipynb) **or [run locally](#run-locally)**
+
+The Colab notebook runs the starter's baseline only. To run our method, set up the project [locally](#run-locally) and use the commands under [Our method](#our-method-team-submission).
 
 ## Our method (team submission)
 
@@ -88,7 +90,7 @@ For a neural-network extension, select **Runtime → Change runtime type → GPU
 Use Python 3.10 or newer:
 
 ```bash
-git clone https://github.com/DL4EM/michack3-reliable-sem.git
+git clone https://github.com/Alexander-Granlund/michack3-reliable-sem.git
 cd michack3-reliable-sem
 python3 -m venv .venv
 source .venv/bin/activate
@@ -96,7 +98,7 @@ python -m pip install -r requirements.txt
 jupyter lab notebooks/01_getting_started.ipynb
 ```
 
-On Windows PowerShell, use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` for the environment steps. Run the notebook cells in order.
+On Windows PowerShell, use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` for the environment steps. If PowerShell says "running scripts is disabled on this system", open the Command Prompt (`cmd`) instead and run `.venv\Scripts\activate.bat`. Run the notebook cells in order.
 
 For the command-line demo, run from the activated environment in the repository root:
 
@@ -114,7 +116,7 @@ To download and run from the terminal:
 ```bash
 python scripts/download_data.py
 python scripts/run_baseline.py --data data/processed --output results/public --abstain
-python scripts/run_baseline.py --data data/processed --output results/public_otsu --method otsu
+python scripts/run_baseline.py --data data/processed --output results/public_otsu --method otsu --abstain
 ```
 
 The downloader retrieves selected members of the 4.3 GB source archive using HTTP Range. It stops if the server refuses partial retrieval. For an existing archive, use `python scripts/download_data.py --archive '/path/to/HCCI Dataset .zip'`. See [the data guide](data/README.md) for integrity checks, preprocessing and full-frame options.
