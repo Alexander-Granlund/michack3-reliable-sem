@@ -288,3 +288,54 @@ Fair test: settings picked on 2 specimens, tested on the 3rd; MAE averaged per s
 **Decision (Alexander, Dec 16): "fast first, slow if unsure."**
 First guess = fast BSE + darkness only (cheap). When the trust rule is unsure, request slow BSE and measure with
 darkness + smoothness (about 20-33x the scan time per pixel). Next: build the trust rule that decides when to be "unsure".
+
+## 2026-12-16 (afternoon): Worker 2, examples figure (steps 2, 3 and the 5a warning light)
+
+`scripts/plots_examples.py` -> `figures/examples.png`: our plan "fast photo first, slow photo if unsure" on 3 regions, one per
+ending. Masks are rebuilt with Alexander's functions and the settings his scripts saved (checked: same percentages), and each
+first guess shows the step 5a warning light from his `nudge_test` (bigger = less sure; no correct answer used).
+
+| Region | First guess: fast, darkness (pp off) | Warning light (pp) | After slow photo: darkness + smoothness (pp off) | Right decision |
+|---|---:|---:|---:|---|
+| AsCast_Detail_Nital | 48.4 | 2.6 | 2.1 | ask for the slow photo |
+| Q980_9h_AC_Overview_Nital | 3.1 | 3.5 | 4.1 | accept |
+| Q980_0h_WC_Overview_Nital | 23.7 | 24.1 | 13.0 | abstain |
+
+- **The warning light is confidently wrong on our worst region.** AsCast_Detail_Nital gets the 2nd-lowest warning of all 12
+  (2.6 pp) but has the biggest error (48.4 pp): the black etched outlines give Otsu a very clean, wrong split, so a nudge changes
+  little. The starter gate made the same mistake (0.0 pp risk). A rule built on the nudge test alone would accept it.
+  Idea, not tested on all 12: on the same fast photo, darkness says 13.7% and darkness + smoothness says 47.3%; a big
+  disagreement between the two could be a second, label-free warning.
+- The warning light gets the other two rows right (3.5 calm, 24.1 alarm).
+- **Austenite causes step 3's slow-photo misses, now measured, not only seen** (dataset's 7-class masks): 86.9% of the pixels
+  step 3 wrongly adds in Q980_0h_WC_Overview_Nital are retained austenite (rest tempered martensite), and 64.6% in
+  AsCast_Detail_Vilella are austenite (rest fresh martensite). Confirms Worker 3's notes/02.
+
+## 2026-12-16 (afternoon): Train a model on the full HCCI dataset? Not now (Worker 2/3)
+
+Checked `Metadata_All_Samples.xlsx` of the full dataset: 777 images, 4 microscopes, 5/10/20 kV, about 92 BSE images per
+specimen, 7-class masks, but **still only the same 3 specimens** (AsCast 263, Q980_0h_WC 258, Q980_9h_AC 256 images).
+- A fair model would train only on the 2 other specimens in each fold. More photos of the same 2 specimens add no new
+  specimen, and our errors come from the specimen gap. So it would not fix the main problem.
+- One real upside, kept for later: the 7-class masks would let a model learn "austenite" as its own class, which is exactly
+  step 3's measured weak spot (see the examples entry above).
+- Costs now: about 1.5 days left, no PyTorch or scikit-learn installed, 2 GB laptop GPU, no ML experience (TEAM.md),
+  the Dec 15 "simple methods before ML" decision, and the measurement is Worker 1's area.
+- **Decision: finish the trust rule first.** Later options: a small pixel classifier with an austenite class (needs Alexander's OK),
+  or the full dataset as the optional stress test on other microscopes and voltages (no training needed).
+
+## 2026-12-16 (afternoon): Worker 2, check of the warning lights 5a and 5c on all 12 regions
+
+`scripts/plots_warnings.py` -> `figures/warnings.png` + `warnings_table.md`. Rebuilt with Alexander's functions and the settings
+his scripts saved (checked against his saved guesses). Uses the answers only to check the lights, but looks at all 12 regions,
+so it is a diagnostic: thresholds and any combination must be chosen on training specimens (step 5b).
+- Both lights order the regions only weakly by real error: Spearman +0.14 each (12 regions).
+- **They fail on different regions.** Nudge (5a) misses AsCast_Detail_Nital (warning 2.6, error 48.4) but catches
+  Q980_0h_WC_Overview_Nital (24.1, error 23.7). Disagree (5c) catches AsCast_Detail_Nital (33.7) but misses
+  Q980_0h_WC_Overview_Nital (6.9). Worth testing both together in 5b.
+- Disagree gives false alarms on all 4 Q980_9h_AC regions (15.7-30.5) where the first guess is fine (1.0-5.6 pp): there it is
+  darkness + smoothness that is fooled on the fast photo (15.0-27.4 pp off). In "slow if unsure" such a false alarm costs beam
+  time, not accuracy: slow photo + step 3 is 4.7 pp or better on all 4.
+- Accepting the calmest first guesses (12 regions pooled): with the disagree light the accepted error stays below random order
+  (about 9.95 pp) at every coverage under 100%; with the nudge light it is above random from 17% to 67% coverage, because our
+  worst region is its 2nd calmest.
