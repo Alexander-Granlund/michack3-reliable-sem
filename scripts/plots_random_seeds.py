@@ -40,16 +40,18 @@ def errors_by_policy(rows, policy):
     return errors
 
 
-def random_upgrade_error(rows, regions, seed):
+def random_upgrade_error(rows, regions, seed, chooser_policy="quality_gate"):
     """Rebuild the random-upgrade MAE for one seed, the same way the benchmark does.
 
     For each held-out specimen: take its regions in index.json order, find which
     of them the quality gate upgraded (the random control must spend the same
     budget), let the starter's function pick the random set, then average.
+    chooser_policy: the policy whose slow scans the random control copies; the
+    benchmark uses the quality gate, our figures also use our own policies.
     """
     fast_errors = errors_by_policy(rows, "always_low")
     slow_errors = errors_by_policy(rows, "always_high")
-    gate_rows = {row["roi"]: row for row in rows if row["policy"] == "quality_gate"}
+    gate_rows = {row["roi"]: row for row in rows if row["policy"] == chooser_policy}
 
     specimen_errors = []
     specimens = sorted({region["specimen"] for region in regions})
@@ -80,6 +82,109 @@ def random_upgrade_error(rows, regions, seed):
     return float(np.mean(specimen_errors))
 
 
+def exact_random_result(rows, regions, chooser_policy, tolerance_pp=5.0):
+    """Exact average result of the random control over ALL possible random picks.
+
+    In each held-out specimen the random control gives the slow scan to as many
+    regions as chooser_policy did (k of n: the quality gate, or our trust rule),
+    but picks them at random. With equal slow-scan costs (the standard crop),
+    every region then has the same chance k / n of getting the slow scan, so
+    every average is exact, without dice:
+        error = chance x (error with the slow scan) + (1 - chance) x (error with the fast scan)
+    and the same for IoU, wrong stops and cost. This is the same idea as
+    random_upgrade_error() in Alexander's trust_rule.py.
+
+    Needs the rows of always_low, always_high and chooser_policy. Returns the same
+    keys as the starter's summarize(), plus the number of slow scans per specimen.
+    """
+    fast = {row["roi"]: row for row in rows if row["policy"] == "always_low"}
+    slow = {row["roi"]: row for row in rows if row["policy"] == "always_high"}
+    chooser = {row["roi"]: row for row in rows if row["policy"] == chooser_policy}
+
+    per_specimen = []
+    for specimen in sorted({region["specimen"] for region in regions}):
+        names = [r["roi"] for r in regions if r["specimen"] == specimen]
+        extra_costs = [slow[name]["cost_proxy"] - fast[name]["cost_proxy"] for name in names]
+        if not np.allclose(extra_costs, extra_costs[0]):
+            raise ValueError(f"{specimen}: slow scans cost different amounts, so k / n is not the chance")
+        slow_scans = sum("bse_high" in chooser[name]["requested"] for name in names)
+        chance = slow_scans / len(names)
+
+        errors, wrong_stops, ious, costs = [], [], [], []
+        for name in names:
+            errors.append(chance * slow[name]["error_pp"] + (1 - chance) * fast[name]["error_pp"])
+            wrong_stops.append(chance * (slow[name]["error_pp"] > tolerance_pp)
+                               + (1 - chance) * (fast[name]["error_pp"] > tolerance_pp))
+            costs.append(chance * slow[name]["cost_proxy"] + (1 - chance) * fast[name]["cost_proxy"])
+            if slow[name]["iou"] is not None and fast[name]["iou"] is not None:
+                ious.append(chance * slow[name]["iou"] + (1 - chance) * fast[name]["iou"])
+        per_specimen.append({
+            "specimen": specimen,
+            "n_rois": len(names),
+            "slow_scans": slow_scans,
+            "coverage": 1.0,  # the random control never gives up
+            "mae_pp": float(np.mean(errors)),
+            "iou": float(np.mean(ious)) if len(ious) == len(names) else None,
+            "wrong_stop_fraction_of_all": float(np.mean(wrong_stops)),
+            "wrong_stop_fraction_of_accepted": float(np.mean(wrong_stops)),  # every region is accepted
+            "cost_proxy": float(np.mean(costs)),
+        })
+    return average_over_specimens(per_specimen)
+
+
+def average_over_specimens(per_specimen):
+    """Average per-specimen results over the specimens, like the starter's summarize()."""
+    result = {"n_rois": sum(entry["n_rois"] for entry in per_specimen), "per_specimen": per_specimen}
+    for key in ["coverage", "mae_pp", "iou", "wrong_stop_fraction_of_all",
+                "wrong_stop_fraction_of_accepted", "cost_proxy"]:
+        values = [entry[key] for entry in per_specimen if entry[key] is not None]
+        result[key] = float(np.mean(values)) if len(values) == len(per_specimen) else None
+    return result
+
+
+def random_seed_range(rows, regions, chooser_policy):
+    """MAE of the starter's random procedure for every seed in SEEDS, with chooser_policy's slow scans."""
+    errors = [random_upgrade_error(rows, regions, seed, chooser_policy) for seed in SEEDS]
+    return {"errors": errors, "min": min(errors), "median": float(np.median(errors)), "max": max(errors)}
+
+
+def best_possible_result(rows, regions, chooser_policy, tolerance_pp=5.0):
+    """The best result possible with as many slow scans per specimen as chooser_policy.
+
+    In each held-out specimen the slow scan goes to the k regions where it lowers
+    the error most (k = slow scans chooser_policy bought there). This needs the
+    answers, so it is not a method: it is the best any warning light could do.
+    Same idea as best_possible() in Alexander's scripts/trust_budget_curve.py.
+    Returns the same keys as exact_random_result().
+    """
+    fast = {row["roi"]: row for row in rows if row["policy"] == "always_low"}
+    slow = {row["roi"]: row for row in rows if row["policy"] == "always_high"}
+    chooser = {row["roi"]: row for row in rows if row["policy"] == chooser_policy}
+
+    per_specimen = []
+    for specimen in sorted({region["specimen"] for region in regions}):
+        names = [r["roi"] for r in regions if r["specimen"] == specimen]  # index.json order, like Alexander
+        slow_scans = sum("bse_high" in chooser[name]["requested"] for name in names)
+        helps_most_first = sorted(names, key=lambda name: fast[name]["error_pp"] - slow[name]["error_pp"],
+                                  reverse=True)
+        picked = set(helps_most_first[:slow_scans])
+        used = [slow[name] if name in picked else fast[name] for name in names]
+        ious = [row["iou"] for row in used if row["iou"] is not None]
+        wrong_stops = float(np.mean([row["error_pp"] > tolerance_pp for row in used]))
+        per_specimen.append({
+            "specimen": specimen,
+            "n_rois": len(names),
+            "slow_scans": slow_scans,
+            "coverage": 1.0,
+            "mae_pp": float(np.mean([row["error_pp"] for row in used])),
+            "iou": float(np.mean(ious)) if len(ious) == len(used) else None,
+            "wrong_stop_fraction_of_all": wrong_stops,
+            "wrong_stop_fraction_of_accepted": wrong_stops,  # every region is accepted
+            "cost_proxy": float(np.mean([row["cost_proxy"] for row in used])),
+        })
+    return average_over_specimens(per_specimen)
+
+
 def seed_results(results_folder, data_folder):
     """Random-upgrade MAE for every seed in SEEDS, checked against summary.json."""
     rows = common.load_roi_rows(results_folder)
@@ -100,6 +205,7 @@ def seed_results(results_folder, data_folder):
     return {
         "benchmark_seed": benchmark_seed,
         "benchmark_error": benchmark_error,
+        "exact_average": exact_random_result(rows, regions, "quality_gate")["mae_pp"],
         "errors": errors,
         "min": min(errors),
         "median": float(np.median(errors)),
@@ -111,14 +217,15 @@ def seed_results(results_folder, data_folder):
 def write_table(results_folders, names, all_results, output_file):
     """Write a small Markdown table: one row per method."""
     lines = [
-        f"| Method | Seed used by benchmark | MAE at that seed (pp) | Min | Median | Max | Different outcomes in {len(SEEDS)} seeds |",
-        "|---|---|---|---|---|---|---|",
+        f"| Method | Seed used by benchmark | MAE at that seed (pp) | Min | Median | Max | "
+        f"Different outcomes in {len(SEEDS)} seeds | Exact average over all random picks |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for name, result in zip(names, all_results):
         lines.append(
             f"| {name} | {result['benchmark_seed']} | {result['benchmark_error']:.2f} | "
             f"{result['min']:.2f} | {result['median']:.2f} | {result['max']:.2f} | "
-            f"{result['distinct_outcomes']} |"
+            f"{result['distinct_outcomes']} | {result['exact_average']:.2f} |"
         )
     lines.append("")
     lines.append(f"Random-upgrade MAE (pp) for seeds {SEEDS[0]}-{SEEDS[-1]}, per method:")
@@ -130,6 +237,10 @@ def write_table(results_folders, names, all_results, output_file):
     lines.append(
         "Rebuilt from roi_results.csv with the starter's budget_matched_random; "
         "the benchmark's own seed is reproduced exactly (checked by the script)."
+    )
+    lines.append(
+        "Exact average over all random picks: each region gets the slow scan with chance k / n, "
+        "k = regions the quality gate upgraded in that specimen (no seed needed)."
     )
     lines.append("Made by scripts/plots_random_seeds.py. Do not edit by hand; rerun the script.")
     output_file.parent.mkdir(parents=True, exist_ok=True)

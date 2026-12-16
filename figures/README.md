@@ -1,8 +1,15 @@
 # Figures and tables (worker 2)
 
 Everything in this folder is made by a script in `scripts/plots_*.py`. Do not edit the
-files by hand: change the script and rerun it. All numbers come from results folders
-written by `scripts/run_baseline.py` (starter) or by Alexander's `scripts/measure_*.py` (ours).
+files by hand: change the script and rerun it. All numbers come from results folders:
+the starter's (`scripts/run_baseline.py`) and ours (Alexander's `scripts/save_trust_results.py`,
+recomputed with masks by `scripts/plots_trust_rule.py`, which uses his own functions,
+imported and never changed, and checks every row against his file).
+
+**Sized for the report.** Every figure is 6.5 inches wide (a Letter or A4 page with
+1-inch margins), with 7-9.5 pt text. Charts are saved at 300 dpi, the photo figure at
+200 dpi. Insert them at the full text width (Google Docs: Image options → Size → width
+6.5 in) and the text stays readable. Colors are colorblind-checked; at most 3 methods per figure.
 
 ## Make everything again
 
@@ -13,78 +20,86 @@ First the results (the `results/` folder is not in git, so every computer makes 
 # starter baselines (from TEAM.md), about 2 minutes each
 python scripts/run_baseline.py --data data/processed --output results/public --abstain
 python scripts/run_baseline.py --data data/processed --output results/public_otsu --method otsu --abstain
-# our step 2 and step 3, fast and slow BSE (under a minute each)
-python scripts/measure_darkness.py
-python scripts/measure_darkness.py bse_high
-python scripts/measure_dark_smooth.py
-python scripts/measure_dark_smooth.py bse_high
+# our method (Alexander's steps 8b and 9), about 2 minutes each
+python scripts/trust_budget_curve.py
+python scripts/save_trust_results.py
+# the same rows plus IoU and per-region details; checks them against the two files above
+python scripts/plots_trust_rule.py
 ```
 
-Then the figures:
+Then the figures and tables (seconds each, the results table about a minute):
 
 ```powershell
-python scripts/plots_tradeoff.py       # step 3 vs step 2 vs starter Otsu
-python scripts/plots_regions.py        # same three methods
-python scripts/plots_random_seeds.py   # starter fitted + Otsu (needs their random upgrade)
-python scripts/plots_examples.py       # 3 example regions, step 2 first guess vs step 3 after slow photo
-python scripts/plots_warnings.py       # do Alexander's warning lights (5a, 5c) flag the bad first guesses?
+python scripts/plots_tradeoff.py        # main figure: error vs cost
+python scripts/plots_examples.py        # what the trust rule decided on 3 regions
+python scripts/plots_regions.py         # all 12 regions, fast vs slow scan, ring = answer kept
+python scripts/plots_warnings.py        # do the warning lights flag the bad first guesses?
+python scripts/plots_results_table.py   # the results table for the report (.md and .csv)
+python scripts/plots_random_seeds.py    # starter's random control for seeds 0-19
 ```
-
-Each script takes `--results <folder> <folder> ...` (at most 3 folders, one per method) and
-`--names "Name 1" "Name 2" ...`. A folder can be a `run_baseline.py` output or a `measure_*.py`
-output. The second kind is translated first by `plots_convert.py` into
-`<folder>/starter_format/` (every time, so the figures never show old numbers).
-The starter-only comparison from Dec 16 is still one command away:
-`python scripts/plots_tradeoff.py --results results/public results/public_otsu`.
 
 ## What is here
 
 | File | Made by | Shows |
 |---|---|---|
-| `tradeoff.png`, `tradeoff_table.md` | `plots_tradeoff.py` | **The main figure the challenge asks for**: error vs cost and error vs coverage, one point per policy. The table also has per-specimen MAE, IoU and wrong stops. |
-| `regions.png`, `region_table.md` | `plots_regions.py` | All 12 regions: error with the fast scan vs the slow scan, plus the starter gate's predicted risk (to spot confident errors). |
-| `examples.png` | `plots_examples.py` | Our plan "fast photo first, slow photo if unsure" on 3 regions, one per ending: the slow photo fixes it (AsCast_Detail_Nital), the first guess is already good (Q980_9h_AC_Overview_Nital), still wrong after the slow photo (Q980_0h_WC_Overview_Nital). Colors show found, missed and wrongly added carbide. Masks rebuilt with Alexander's functions and the settings his scripts chose; the script checks they give his saved percentages. Also says what material the wrongly added pixels are (7-class mask). |
-| `warnings.png`, `warnings_table.md` | `plots_warnings.py` | Check of Alexander's warning lights for the first guess (step 5a nudge test, step 5c two methods disagree) on all 12 regions: each light against the real error, and "accept the calmest regions first" vs perfect and random order. Rebuilt with his functions; checked against his saved guesses. A diagnostic that looks at all 12 answers: the fair threshold belongs in step 5b (training specimens only). |
-| `random_seeds_table.md` | `plots_random_seeds.py` | Random-upgrade control for seeds 0-19 (docs/evaluation.md point 10), rebuilt from saved results in a second instead of 20 benchmark runs. Checked: reproduces the benchmark's own seed exactly. |
+| `tradeoff.png`, `tradeoff_table.md` | `plots_tradeoff.py` | **The main figure the challenge asks for.** Error vs cost. Ours: always fast scan, the worry order (Alexander's step 8b: the slow scan for the 1, 2 or 3 most worrying regions of each specimen, triangles on a line), the trust rule (step 6, one region at a time, star) and always slow scan. Each choice is compared with a random choice that buys the same number of slow scans per held-out specimen (hollow diamonds = exact average over all random picks; band or bar = seeds 0-19). The starter (Otsu + quality gate) is drawn the same way. Coverage is 100% everywhere except the starter's quality gate + abstain, which is off the chart and labeled. The table also has the best possible choice (uses the answers). |
+| `examples.png` | `plots_examples.py` | What the trust rule decided on 3 held-out regions, fast scan on top, slow scan below: a warning light is on and the slow scan fixes the first guess (AsCast_Detail_Nital); both lights are calm and the fast answer is accepted (Q980_0h_WC_Overview_Vilella); the slow scan is bought but the answer is still 13 pp off (Q980_0h_WC_Overview_Nital; 87% of its wrongly added pixels are retained austenite, from the 7-class mask). Masks rebuilt and checked against `decisions.csv`. |
+| `regions.png`, `region_table.md` | `plots_regions.py` | All 12 regions: error with the fast and with the slow scan. Ring = the answer our trust rule or the starter's quality gate kept. It also shows the false alarms on Q980_9h_AC (slow scan bought for 3 regions whose fast answer was already within 5 pp). The table adds each method's risk score (ours: the worry score). |
+| `warnings.png`, `warnings_table.md` | `plots_warnings.py` | Alexander's two warning lights (nudge, step 5a; disagree, step 5c) against the real error of the first guess, and "accept the calmest regions first" for both lights and the worry score (max of both) vs best possible and random order. A diagnostic over all 12 regions. |
+| `results_table.md`, `results_table.csv` | `plots_results_table.py` | **The results table.** Every method and policy: slow scans, cost, MAE (all and per specimen), coverage, wrong stops (both denominators), IoU, and for each of our choices the random control (exact average and seeds 0-19) and the best possible choice. The CSV is for pasting into the report. |
+| `trust_rule_decisions.md` | `plots_trust_rule.py` | Per region: both warning lights, the worry score and its rank, what each of our policies chose, the errors, and the trust rule's limits N and D per held-out specimen. |
+| `random_seeds_table.md` | `plots_random_seeds.py` | The starter's random control for seeds 0-19 and its exact average over all random picks, rebuilt from saved results. Checked: reproduces the benchmark's own seed exactly. |
 
-Worker 3's figure plan (`notes/04_hackathon_rubric_and_figure_plan.md`, section 3) maps onto this: Figures 1 + 2 = the two panels of `tradeoff.png`, Figure 3 = `regions.png`, Table 1 = `tradeoff_table.md`, Figure 4 (examples gallery) = `examples.png`.
+Worker 3's figure plan (`notes/04_hackathon_rubric_and_figure_plan.md`, section 3) maps onto this:
+Figure 1 = `tradeoff.png`, Figure 3 = `regions.png`, Figure 4 = `examples.png`, Table 1 =
+`results_table.md` / `.csv`. Figure 2 (risk-coverage, abstaining) is not made: our method never
+gives up (Alexander's decision on Dec 16 in DECISIONS.md: no fair test is possible with 3
+specimens). The starter's abstain result is in `tradeoff.png` and the table; the closest
+diagnostic for us is the third panel of `warnings.png`.
 
-`plots_common.py` holds the shared parts (reading files, colors, chart style).
-`plots_convert.py` translates `measure_*.py` tables into the starter format (details below).
-Colors were checked with a colorblind-safety validator; at most 3 methods per figure.
+## How to read the numbers
 
-## What our method must write (so these scripts work unchanged)
+- **MAE**: |measured − correct| carbide area fraction in percentage points, over the regions that
+  got an answer; averaged within each held-out specimen, then over the 3 specimens.
+- **Cost**: dwell time × pixels for every scan taken, divided by the pixels: µs of beam time per
+  pixel. The fast scan (0.3 or 0.5 µs) is always taken first, so a slow scan (10 µs) adds to it.
+- **Random control**: buys exactly as many slow scans per held-out specimen as the policy it is
+  compared with, for random regions. We show the exact average over all random picks (no dice) and
+  the range over seeds 0-19 with the starter's own procedure (`budget_matched_random`,
+  docs/evaluation.md point 10). The starter is shown the same way; its single benchmark seed (17)
+  is in the tables. Both are computed from the rows by `plots_random_seeds.py`.
+- **Best possible**: the same number of slow scans per held-out specimen, given to the regions where
+  the slow scan lowers the error most. It needs the answers, so it is a ceiling, not a method.
+- **Worry order vs trust rule**: the worry order ranks the 4 regions of a specimen together
+  (a batch); the trust rule decides each region alone, with limits N and D picked on the
+  training specimens (at most half of their regions may get the slow scan).
+
+## Results folder format (so these scripts work unchanged)
 
 The same two files as the starter, in one folder per method:
 
 - `roi_results.csv`, one row per (region, policy), with at least the columns
   `held_out_specimen, specimen, roi, policy, prediction_fraction, reference_fraction, error_pp, iou, accepted, cost_proxy, requested, low_risk_score_pp`.
-  Policies `always_low` and `always_high` are needed for `plots_regions.py`.
-  `plots_random_seeds.py` also needs `random_upgrade` and `quality_gate`, because the starter
-  gives the random control the same budget as the quality gate. If our runner matches the random
-  control to *our* policy's budget instead, the script must be told which policy that is (not built yet).
-- `summary.json` with `method`, `seed` and `policies` → `{name: {mae_pp, coverage, cost_proxy, iou, wrong_stop_fraction_of_all, per_specimen}}`,
+  Policies `always_low` and `always_high` are needed for `plots_regions.py` and the random control.
+- `summary.json` with `method`, `seed` and `policies` → `{name: {mae_pp, coverage, cost_proxy, iou, wrong_stop_fraction_of_all, wrong_stop_fraction_of_accepted, per_specimen}}`,
   exactly as `summarize()` in `src/reliable_sem/benchmark.py` builds it.
 
-Easiest way: reuse `summarize()` and the row format from `benchmark.py`. A new policy name
-(for example `trust_rule`) is fine: it gets its own marker shape automatically.
+Alexander's `save_trust_results.py` writes `results/trust_rule/` in this format, with the policies
+`always_low`, `always_high`, `trust_rule` and `worry_top1` to `worry_top3`; `low_risk_score_pp` holds
+the worry score. Its IoU is empty. `plots_trust_rule.py` writes the same rows with IoU to
+`results/trust_rule_full/`, plus `measurement_steps` in `summary.json` (each measurement on each
+scan, no decisions) and `decisions.csv` (per region: warning lights, worry rank, choices, limits,
+settings). The figure scripts read either folder, for example
+`python scripts/plots_tradeoff.py --results results/trust_rule results/public`.
 
-**Until then, `plots_convert.py` bridges the gap.** It reads `bse_low.csv` and `bse_high.csv`
-from a `measure_*.py` folder and writes two policies: `always_low` (cost: fast photo) and
-`always_high` (cost: fast + slow photo, as the starter charges). Every region counts as accepted
-(no trust rule yet), IoU is empty (no masks saved) and there is no risk score. The averages come
-from the starter's own `summarize()`. The measure scripts round to 0.1, so an MAE can differ from
-the script's printed value by a few hundredths of a pp.
+`plots_convert.py` still translates Alexander's `measure_*.py` folders (`bse_low.csv` +
+`bse_high.csv`) into this format for a quick look, for example
+`python scripts/plots_tradeoff.py --results results/dark_smooth results/darkness results/public_otsu`.
+Those tables are rounded to 0.1, so an MAE can differ by a few hundredths of a pp.
 
 ## Still to do (worker 2)
 
-1. ~~Examples figure~~ Done (`examples.png`, with steps 2 and 3). When the trust rule exists: show what it
-   actually decided for each row, instead of the "right decision" judged with the correct answer.
-   The examples are picked by name in `EXAMPLES` at the top of `plots_examples.py`; the script warns if
-   the numbers stop matching a row's story.
-2. **Several budgets** (docs/evaluation.md point 10): runs with `--upgrade-fraction 0.25 / 0.5 / 0.75`,
-   drawn as a line per method in `tradeoff.png`.
-3. ~~Rerun everything on our method's results folder, and give it the first color.~~ Done for steps 2 and 3
-   (step 3 has the first color). Redo when the trust rule exists.
-4. Known limit: a new policy gets no sideways shift in `tradeoff.png`, so it can sit on top of
-   random upgrade (same cost). Add it to `POLICY_SHIFT_POINTS` when we know its name.
+Nothing open. If the method changes, rerun Alexander's two scripts, then `plots_trust_rule.py`
+(it stops if its rows differ from his), then the plot scripts. `plots_examples.py` and the label
+rules in `plots_tradeoff.py` were tuned to today's numbers: the examples script prints a warning if
+a column no longer tells its story; look at the figures after every rerun.

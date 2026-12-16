@@ -38,6 +38,8 @@ POLICY_NAMES = {
     "random_upgrade": "Random upgrade",
     "quality_gate": "Quality gate",
     "quality_gate_abstain": "Quality gate + abstain",
+    # Our policies (Alexander's scripts/save_trust_results.py, step 9).
+    "trust_rule": "Trust rule (one region at a time)",
 }
 
 # Nicer names for the measurement methods (starter and ours).
@@ -46,13 +48,28 @@ METHOD_NAMES = {
     "otsu": "Starter Otsu",
     "darkness": "Darkness only (step 2)",
     "dark_smooth": "Darkness + smoothness (step 3)",
+    "dark_smooth_trust": "Ours",  # Alexander's step 9 folder and plots_trust_rule.py's copy with IoU
 }
 
 
+def worry_count(policy_code):
+    """worry_top2 -> 2 (slow scans per specimen); None for every other policy."""
+    if policy_code.startswith("worry_top") and policy_code.removeprefix("worry_top").isdigit():
+        return int(policy_code.removeprefix("worry_top"))
+    return None
+
+
 def policy_label(policy_code):
-    """Return a readable name for a policy code like 'always_low'."""
+    """Return a readable name for a policy code like 'always_low' or 'worry_top2'.
+
+    worry_topK (Alexander's step 8b): the slow scan for the K regions of each
+    specimen with the biggest worry score, max(nudge, disagree).
+    """
     if policy_code in POLICY_NAMES:
         return POLICY_NAMES[policy_code]
+    count = worry_count(policy_code)
+    if count is not None:
+        return f"Worry order, {count} slow scan{'s' if count > 1 else ''} per specimen"
     return policy_code.replace("_", " ")
 
 
@@ -96,8 +113,20 @@ def load_roi_rows(results_folder):
             row["error_pp"] = float(row["error_pp"])
             row["cost_proxy"] = float(row["cost_proxy"])
             row["accepted"] = row["accepted"] == "True"
+            # IoU is empty when there is no mask (for example the training-mean guess).
+            row["iou"] = float(row["iou"]) if row["iou"] not in ("", "None") else None
             rows.append(row)
     return rows
+
+
+def slow_scan_counts(rows):
+    """How many regions got the slow BSE scan, per policy: {policy code: count}."""
+    counts = {}
+    for row in rows:
+        counts.setdefault(row["policy"], 0)
+        if "bse_high" in row["requested"]:
+            counts[row["policy"]] += 1
+    return counts
 
 
 def method_name(results_folder):
