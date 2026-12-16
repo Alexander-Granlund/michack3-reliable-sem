@@ -20,16 +20,33 @@ fast BSE photo ──► darkness only (blur + Otsu) ──► warning lights �
                                                     two methods disagree)
 ```
 
+We tested two ways to decide which slow photos to buy:
+
+- **Trust rule** (the picture above): one region at a time. Buy the slow photo if a warning light is above its limit. The limits are picked on the training specimens.
+- **Worry order:** look at the fast photos of all 4 regions of a specimen first, then buy the slow photo for the most worrying one (worry = the bigger of the two lights).
+
 Results (specimen held out, settings picked on the other two specimens only; mean error in percentage points, pp):
 
-| Policy | Slow photos | Mean error | Wrong stops (>5 pp) |
-|---|---:|---:|---:|
-| Training-average guess (starter's bar to beat) | 0 / 12 | 14.26 | |
-| Always fast, darkness only | 0 / 12 | 9.95 | 58% |
-| **Slow photo for the most worrying region of each specimen** | **3 / 12** | **5.29** (random pick, same 3 photos: 8.59) | 50% |
-| Always slow, darkness + smoothness | 12 / 12 | 4.52 | 17% |
+| Policy | Slow photos | Beam time (µs/pixel) | Mean error | Random pick, same number of slow photos | Wrong stops (>5 pp off) |
+|---|---:|---:|---:|---:|---:|
+| Training-average guess (starter's bar to beat) | 0 / 12 | – | 14.26 | – | 100% |
+| Always fast, darkness only | 0 / 12 | 0.40 | 9.95 | – | 58% |
+| **Worry order, 1 slow photo per specimen** | **3 / 12** | **2.90** | **5.29** | 8.59 | 50% |
+| Trust rule, one region at a time | 7 / 12 | 6.23 | 6.03 | 7.61 | 50% |
+| Always slow, darkness + smoothness | 12 / 12 | 10.40 | 4.52 | – | 17% |
 
-Known limit: smooth austenite looks like carbide to the smoothness clue, and we found no reliable signal to *give up* (abstain), so every region gets an answer. Full reasoning, numbers and caveats: [DECISIONS.md](DECISIONS.md). Plan and glossary: [PLAN.md](PLAN.md). Physics notes: [notes/](notes/). Figures: [figures/](figures/).
+Every region gets an answer (coverage 100%). All policies, including the starter's: [figures/results_table.md](figures/results_table.md).
+
+![Mean error against beam time, ours and the starter's, with random picks for comparison](figures/tradeoff.png)
+
+**Known limits**
+
+- Smooth austenite looks like carbide to the smoothness clue. Two answers stay more than 10 pp off even with the slow photo.
+- The lights find the biggest mistakes, not all of them. With 3 slow photos, half of the answers are still more than 5 pp off, about the same as for random picks (48%).
+- We found no reliable signal to *give up* (abstain), so every region gets an answer, even a wrong one.
+- There are only 3 specimens. The settings never see the hidden specimen, but we designed the method after looking at numbers from all 12 regions, so the results may be a little optimistic.
+
+Full reasoning, numbers and caveats: [DECISIONS.md](DECISIONS.md). Plan and glossary: [PLAN.md](PLAN.md). Physics notes: [notes/](notes/). Figures: [figures/](figures/).
 
 **Run it** (from the repository root, after the setup in [TEAM.md](TEAM.md) and `python scripts/download_data.py`):
 
