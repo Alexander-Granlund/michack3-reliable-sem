@@ -39,7 +39,8 @@ import plots_common as common
 TOLERANCE_PP = 5.0  # the starter's error tolerance (docs/evaluation.md)
 GAP_BETWEEN_SPECIMENS = 0.8  # extra empty space between specimen groups, in rows
 # The smart policy whose choice gets the ring, in order of preference: our trust rule
-# (scripts/trust_rule.py, step 6) or the starter's quality gate. Both decide one region at a time.
+# (scripts/trust_rule.py, step 6: one region at a time) or the starter's quality gate (it ranks the
+# regions of a specimen together, docs/evaluation.md point 5).
 SMART_POLICIES = ["trust_rule", "quality_gate"]
 FIGURE_WIDTH = 6.5  # inches: the width of the text on a report page
 FONT_SIZE = 7.5

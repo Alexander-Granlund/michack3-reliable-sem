@@ -6,8 +6,9 @@ For every method (ours and the starter) the figure shows:
   - always fast scan (cheapest) and always slow scan (most expensive),
   - ours, worry order (Alexander's step 8b): the slow scan for the 1, 2 or 3
     most worrying regions of each specimen, one point per budget, on a line,
-  - rules that decide one region at a time (star): our trust rule (step 6) and
-    the starter's quality gate,
+  - decision rules (star): our trust rule (step 6, one region at a time) and
+    the starter's quality gate (it ranks the regions of a specimen together:
+    a "batch allocation policy", docs/evaluation.md point 5),
   - the fair control: a random choice with exactly the same number of slow scans
     per held-out specimen (hollow diamond: exact average over all random picks).
     For the worry order the diamonds are on a dashed line with a light band for
@@ -56,7 +57,7 @@ ROLE_MARKERS = {"fast": "o", "ranked": "^", "rule": "*", "random": "D", "slow": 
 ROLE_LEGEND = {
     "fast": "Always fast scan",
     "ranked": "Worry order: 1, 2 or 3 slow scans per specimen",
-    "rule": "One region at a time: trust rule, quality gate",
+    "rule": "Decision rule: trust rule, quality gate",
     "random": "Random choice, same number of slow scans",
     "slow": "Always slow scan",
     "abstain": "Gives up on some regions",

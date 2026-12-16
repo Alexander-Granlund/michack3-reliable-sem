@@ -2,6 +2,9 @@
 
 Both photos show the same cut-out (the middle of one region) on the same gray
 scale, so the only difference is how long the beam stayed on each pixel.
+The two photos of a region are not perfectly on top of each other (DECISIONS.md,
+Dec 16, "photo positions"). So the script first measures how far the slow photo
+is moved, and cuts the slow photo that much further along.
 The labels "fast 0.3 µs" and "slow 10 µs" are the dwell times of these two
 photos, read from data/processed/index.json.
 
@@ -12,6 +15,9 @@ Saves figures/video_scene1.png
 
 import json
 from pathlib import Path
+
+import numpy as np
+from scipy import ndimage
 
 # Alexander's loader from step 2.
 from measure_darkness import DATA, load_photo
@@ -28,6 +34,8 @@ TEAM_LINE = "Chalmers  ·  Student team  ·  Problem 3.19"
 REGION = "Q980_0h_WC_Overview_Nital"
 FIRST_PIXEL = 256   # we show the middle 512 x 512 pixels, so the noise is easy to see in a video
 LAST_PIXEL = 768
+SEARCH = 30         # we try moving the slow cut-out up to this many pixels in every direction
+MATCH_BLUR = 2      # a little blur before comparing, so the noise does not hide the shapes
 
 PHOTO_SIZE = 4.8    # inches: side of each square photo
 GAP = 0.5           # inches between the two photos
@@ -40,6 +48,33 @@ def dwell_label(region, view):
     return f"{seconds * 1e6:g} µs"
 
 
+def find_shift(fast, slow):
+    """How far the slow photo is moved against the fast photo: (pixels down, pixels right).
+
+    We try every shift up to SEARCH pixels in each direction. For each one we
+    compare the slow cut-out with the fast cut-out (correlation of the gray
+    levels: 1 = the same picture) and keep the shift with the best match.
+    """
+    fast_blurred = ndimage.gaussian_filter(fast.astype(float), MATCH_BLUR)
+    slow_blurred = ndimage.gaussian_filter(slow.astype(float), MATCH_BLUR)
+    fast_cut = fast_blurred[FIRST_PIXEL:LAST_PIXEL, FIRST_PIXEL:LAST_PIXEL]
+
+    best_match = -1.0
+    best_shift = (0, 0)
+    for down in range(-SEARCH, SEARCH + 1):
+        for right in range(-SEARCH, SEARCH + 1):
+            slow_cut = slow_blurred[FIRST_PIXEL + down:LAST_PIXEL + down, FIRST_PIXEL + right:LAST_PIXEL + right]
+            match = np.corrcoef(fast_cut.ravel(), slow_cut.ravel())[0, 1]
+            if match > best_match:
+                best_match = match
+                best_shift = (down, right)
+
+    # If the best shift is at the edge of what we tried, the real shift may be bigger.
+    if abs(best_shift[0]) == SEARCH or abs(best_shift[1]) == SEARCH:
+        raise ValueError(f"The best shift {best_shift} is at the edge of the search. Make SEARCH bigger.")
+    return best_shift
+
+
 def main():
     # Find our region in the list of regions, to get the dwell times of its photos.
     regions = json.loads((DATA / "index.json").read_text())["regions"]
@@ -48,15 +83,24 @@ def main():
         if candidate["roi"] == REGION:
             region = candidate
 
+    # Cut the same spot out of both photos. The slow cut-out is moved by the measured shift.
+    fast = load_photo(REGION, "bse_low")
+    slow = load_photo(REGION, "bse_high")
+    down, right = find_shift(fast, slow)
+    print(f"The slow photo sits {down} pixels lower and {right} pixels further right than the fast photo.")
+    cut_outs = {
+        "bse_low": fast[FIRST_PIXEL:LAST_PIXEL, FIRST_PIXEL:LAST_PIXEL],
+        "bse_high": slow[FIRST_PIXEL + down:LAST_PIXEL + down, FIRST_PIXEL + right:LAST_PIXEL + right],
+    }
+
     fig = new_picture()
     write(fig, 8, 8.3, TITLE, size=54, weight="bold")
 
     # The fast photo on the left, the slow photo of the same spot on the right.
     left = (16 - 2 * PHOTO_SIZE - GAP) / 2
     for word, view in [("fast", "bse_low"), ("slow", "bse_high")]:
-        photo = load_photo(REGION, view)[FIRST_PIXEL:LAST_PIXEL, FIRST_PIXEL:LAST_PIXEL]
         ax = add_box(fig, left, PHOTO_BOTTOM, PHOTO_SIZE, PHOTO_SIZE)
-        show_photo(ax, photo)
+        show_photo(ax, cut_outs[view])
         write(fig, left + PHOTO_SIZE / 2, PHOTO_BOTTOM - 0.45, f"{word} {dwell_label(region, view)}",
               size=MEDIUM_TEXT, weight="bold")
         left += PHOTO_SIZE + GAP
