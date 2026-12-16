@@ -60,14 +60,12 @@ Errors are in percentage points ("points"). In the table they are averaged withi
 
 *No way to give up.* We tested two warning signs for a slow answer that is still wrong. Neither worked: the loudest warning was for an answer only 2.1 points off. So our method always gives a number, even a wrong one.
 
-*Little data.* We have three specimens, one microscope and six spots etched twice. Differences of a few points can be luck.
+*Little data.* We have three specimens, one microscope and six spots etched twice. Differences of a few points can be luck. We also looked at numbers from all 12 regions while designing the method, so our results may be a little optimistic.
 
 *What the numbers hide.* Mistakes can cancel. In one AsCast region we wrongly add 17.3% of the photo and miss 12.7%, yet land only 4.6 points off. Our cost counts only scan time, not total microscope time.
 
----
+## Credits
 
-**Part 6 still to write: credits.**
+Our code is a fork of the challenge starter DL4EM/michack3-reliable-sem (MIT). We reuse its data downloader, `normalize`, `otsu` and `summarize`. The photos and masks come from the HCCI dataset by Bachmann, Stiefel, Müller and Mücklich (Zenodo, DOI 10.5281/zenodo.21931379, CC BY 4.0). AI assistants (Claude, Gemini) helped write the code, figures and text.
 
-Handover notes for whoever continues:
-- Planned: 5. Credits (starter DL4EM/michack3-reliable-sem (MIT), HCCI dataset Bachmann et al. Zenodo 10.5281/zenodo.21931379 (CC BY 4.0), Goldstein et al. 2018, Otsu 1979, AI assistants Claude + Gemini).
-- Pace: one part at a time; explain new words; check Alexander can say the key point back.
+**References.** Goldstein et al., *Scanning Electron Microscopy and X-Ray Microanalysis*, Springer, 2018. Otsu, *A Threshold Selection Method from Gray-Level Histograms*, IEEE Trans. Systems, Man, and Cybernetics 9(1), 62–66, 1979.
