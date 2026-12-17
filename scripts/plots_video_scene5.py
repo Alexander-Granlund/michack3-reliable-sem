@@ -5,8 +5,10 @@ Only what the voice talks about is on it:
 
     blue line       our method: always fast, then the slow photo for the 1, 2 or 3
                     most worrying spots of each sample (3, 6, 9 of 12), then always slow
-    hollow diamond  random picks with the same 3 slow photos: the exact average
-                    over all random picks (the "random" row of the results table)
+    big triangle    our picks with 3 slow photos, with a glow around it and the biggest
+                    label: this is the number the voice is about
+    orange hollow   random picks with the same 3 slow photos: the exact average
+    diamond         over all random picks (the "random" row of the results table)
 
 Left out on purpose, to keep the picture simple (all of it is in figures/tradeoff.png):
 the trust rule, the starter, the random picks for 6 and 9 slow photos, and how much
@@ -28,11 +30,12 @@ Saves figures/video_scene5.png
 import csv
 from pathlib import Path
 
-from plots_common import AXIS_COLOR, GRID_COLOR, SECONDARY_TEXT_COLOR, TEXT_COLOR
-from plots_video_common import (ANSWER_COLOR, BIG_TEXT, MEDIUM_TEXT, RESULTS_TABLE, SMALL_TEXT, add_box, new_picture,
-                                save_picture, write)
+from plots_video_common import (BACKGROUND, FRAME_COLOR, GRID_COLOR, MEDIUM_TEXT, OURS_COLOR, RESULTS_TABLE,
+                                SECONDARY_TEXT_COLOR, SMALL_TEXT, TEXT_COLOR, WARNING_COLOR, add_box, add_header,
+                                new_picture, save_picture, write)
 
 OUTPUT = Path("figures/video_scene5.png")
+HEADER = "Does it work?"  # the scene title in report/video_script_simple.md
 
 # Our rows in the results table: the block name starts like this.
 OUR_BLOCK = "Ours: decisions"
@@ -47,9 +50,11 @@ LINE_POLICIES = [
 ]
 OUR_PICK = "Worry order, 1 slow scan per specimen"  # the point the voice talks about
 
-LINE_WIDTH = 5
+LINE_WIDTH = 8
 BIG_MARKER = 24
-SMALL_MARKER = 15
+SMALL_MARKER = 17
+HERO_TEXT = 56    # points: the label of our picks, the biggest text on the picture
+LABEL_TEXT = 26   # points: the three other labels
 
 # The chart goes up to this error. The labels were placed by hand for errors up to HIGHEST_ERROR_THAT_FITS.
 TOP_OF_CHART = 12.6
@@ -106,27 +111,28 @@ def check_every_slow_photo_costs_the_same(rows):
 
 
 def draw_axes(ax, slow_photos):
-    """A quiet chart: light horizontal lines, no box around it."""
+    """A quiet chart: faint horizontal lines, no box around it."""
     most_photos = slow_photos[-1]  # always slow: all 12
+    ax.set_facecolor(BACKGROUND)
     ax.set_xlim(-0.075 * most_photos, 1.11 * most_photos)
     ax.set_ylim(0, TOP_OF_CHART)
     ax.set_xticks(slow_photos)
     ax.set_yticks([0, 5, 10])  # few lines, so that no line runs through a label
-    ax.tick_params(labelsize=SMALL_TEXT, colors=TEXT_COLOR, length=0, pad=10)
+    ax.tick_params(labelsize=SMALL_TEXT, colors=SECONDARY_TEXT_COLOR, length=0, pad=10)
     ax.grid(axis="y", color=GRID_COLOR, linewidth=2)
     ax.set_axisbelow(True)
     for side in ["top", "right", "left"]:
         ax.spines[side].set_visible(False)
-    ax.spines["bottom"].set_color(AXIS_COLOR)
+    ax.spines["bottom"].set_color(FRAME_COLOR)
     ax.spines["bottom"].set_linewidth(2)
     ax.set_xlabel(f"Slow photos we buy (of {most_photos})", fontsize=MEDIUM_TEXT - 4, color=SECONDARY_TEXT_COLOR,
                   labelpad=14)
     ax.set_ylabel("Average error (points off)", fontsize=MEDIUM_TEXT - 4, color=SECONDARY_TEXT_COLOR, labelpad=14)
 
 
-def label(ax, x, y, name, number, size=MEDIUM_TEXT):
-    """Write a name in normal letters and its number in bold on one line. The two parts meet at x."""
-    ax.text(x, y, name + " ", fontsize=size, color=TEXT_COLOR, ha="right", va="center")
+def label(ax, x, y, name, number, size=LABEL_TEXT, name_color=SECONDARY_TEXT_COLOR):
+    """Write a name in normal letters and its number in bold white on one line. The two parts meet at x."""
+    ax.text(x, y, name + " ", fontsize=size, color=name_color, ha="right", va="center")
     ax.text(x, y, number, fontsize=size, color=TEXT_COLOR, fontweight="bold", ha="left", va="center")
 
 
@@ -160,39 +166,44 @@ def main():
         raise ValueError(f"An error is above {HIGHEST_ERROR_THAT_FITS} points: place the labels again.")
 
     fig = new_picture()
-    write(fig, 0.7, 8.25, "Does it work?", size=BIG_TEXT, weight="bold", align="left")
-    write(fig, 0.7, 7.5, "Fair test: tune on two samples, test on the third.  Lower is better.",
+    add_header(fig, 5, HEADER)
+    write(fig, 0.6, 7.8, "Fair test: tune on two samples, test on the third.  Lower is better.",
           size=SMALL_TEXT + 2, color=SECONDARY_TEXT_COLOR, align="left")
 
-    ax = add_box(fig, 1.75, 1.55, 13.6, 5.45)
+    ax = add_box(fig, 1.75, 1.45, 13.6, 5.75)
     draw_axes(ax, slow_photos)
 
-    # Random picks with the same 3 slow photos: a hollow diamond at their average.
-    ax.plot(our_photos, random_error, marker="D", markersize=BIG_MARKER - 4, color=ANSWER_COLOR,
-            markerfacecolor="white", markeredgewidth=4, linestyle="none", zorder=4)
+    # Random picks with the same 3 slow photos: an orange hollow diamond at their average.
+    ax.plot(our_photos, random_error, marker="D", markersize=BIG_MARKER - 2, color=WARNING_COLOR,
+            markerfacecolor=BACKGROUND, markeredgewidth=5, linestyle="none", zorder=4)
 
     # Our line, with a mark at every point: circle = always fast, triangles = worry order, square = always slow.
-    ax.plot(slow_photos, errors, color=ANSWER_COLOR, linewidth=LINE_WIDTH, zorder=3)
+    # Every mark has a thin edge in the background colour, so it stands clear of the line.
+    ax.plot(slow_photos, errors, color=OURS_COLOR, linewidth=LINE_WIDTH, solid_capstyle="round", zorder=3)
     for photos, error, policy in zip(slow_photos, errors, LINE_POLICIES):
         if policy == "Always fast scan":
-            marker, size = "o", BIG_MARKER - 2
+            marker, size = "o", BIG_MARKER
         elif policy == "Always slow scan":
-            marker, size = "s", BIG_MARKER - 4
+            marker, size = "s", BIG_MARKER - 2
         elif policy == OUR_PICK:
-            marker, size = "^", BIG_MARKER + 2
+            marker, size = "^", BIG_MARKER + 10
+            # Our picks are what this picture is about: a soft glow behind the mark.
+            ax.plot(photos, error, marker="o", markersize=70, color=OURS_COLOR, alpha=0.25, markeredgecolor="none",
+                    linestyle="none", zorder=2)
         else:
             marker, size = "^", SMALL_MARKER
-        ax.plot(photos, error, marker=marker, markersize=size, color=ANSWER_COLOR, markeredgecolor="white",
-                markeredgewidth=2.5, linestyle="none", zorder=5)
+        ax.plot(photos, error, marker=marker, markersize=size, color=OURS_COLOR, markeredgecolor=BACKGROUND,
+                markeredgewidth=3, linestyle="none", zorder=5)
 
-    # The four labels, each next to its mark. 9.95 is written as "10", like the voice says it (and like scene 3).
+    # The four labels, each next to its mark. Our picks get the biggest label by far.
+    # 9.95 is written as "10", like the voice says it (and like scene 3).
     # (Do not change :.0f to :.1f here: Python would write 9.9, because 9.95 is stored as 9.9499...)
-    label(ax, 2.42, 11.0, "Always fast:", f"{fast_error:.0f} points off")
-    label(ax, 6.82, random_error, "Random picks:", f"{random_error:.1f} points off")
-    small_note(ax, 3.5, random_error - 1.0, "a random spot of each sample (average of all picks)")
-    label(ax, 6.0, 3.15, "Our picks:", f"{our_error:.1f} points off", size=BIG_TEXT)
-    small_note(ax, 2.65, 1.75, "the most worrying spot of each sample")
-    label(ax, 9.3, 5.95, "Always slow:", f"{slow_error:.1f} points off")
+    label(ax, 2.05, 11.05, "Always fast:", f"{fast_error:.0f} points off")
+    label(ax, 6.45, random_error, "Random picks:", f"{random_error:.1f} points off")
+    small_note(ax, 3.55, random_error - 0.95, "a random spot of each sample (average of all picks)")
+    label(ax, 6.87, 3.0, "Our picks:", f"{our_error:.1f} points off", size=HERO_TEXT, name_color=TEXT_COLOR)
+    small_note(ax, 2.62, 1.5, "the most worrying spot of each sample")
+    label(ax, 9.75, 5.95, "Always slow:", f"{slow_error:.1f} points off")
 
     save_picture(fig, OUTPUT)
 

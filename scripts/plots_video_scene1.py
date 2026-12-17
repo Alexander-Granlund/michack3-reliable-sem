@@ -22,12 +22,14 @@ from scipy import ndimage
 # Alexander's loader from step 2.
 from measure_darkness import DATA, load_photo
 
-from plots_common import SECONDARY_TEXT_COLOR
-from plots_video_common import MEDIUM_TEXT, SMALL_TEXT, add_box, new_picture, save_picture, show_photo, write
+from plots_video_common import (MEDIUM_TEXT, SECONDARY_TEXT_COLOR, SMALL_TEXT, add_header, add_line, add_photo_box,
+                                new_picture, save_picture, show_photo, write)
 
 OUTPUT = Path("figures/video_scene1.png")
 
+HEADER = "The question"  # the scene title in report/video_script_simple.md
 TITLE = "Fast first, slow if unsure"
+TITLE_TEXT = 68     # points: the biggest text of all six pictures
 NAMES = "Alexander Granlund & Bogdan Olsson"
 TEAM_LINE = "Chalmers  ·  Student team  ·  Problem 3.19"
 
@@ -37,9 +39,9 @@ LAST_PIXEL = 768
 SEARCH = 30         # we try moving the slow cut-out up to this many pixels in every direction
 MATCH_BLUR = 2      # a little blur before comparing, so the noise does not hide the shapes
 
-PHOTO_SIZE = 4.8    # inches: side of each square photo
+PHOTO_SIZE = 4.2    # inches: side of each square photo
 GAP = 0.5           # inches between the two photos
-PHOTO_BOTTOM = 2.75
+PHOTO_BOTTOM = 2.4
 
 
 def dwell_label(region, view):
@@ -94,19 +96,23 @@ def main():
     }
 
     fig = new_picture()
-    write(fig, 8, 8.3, TITLE, size=54, weight="bold")
+    add_header(fig, 1, HEADER)
+    write(fig, 8, 7.6, TITLE, size=TITLE_TEXT, weight="bold")
+
+    # A thin line under the title, as wide as the two photos together.
+    left = (16 - 2 * PHOTO_SIZE - GAP) / 2
+    add_line(fig, left, 6.92, 16 - left, 6.92, color=SECONDARY_TEXT_COLOR, width=1.2)
 
     # The fast photo on the left, the slow photo of the same spot on the right.
-    left = (16 - 2 * PHOTO_SIZE - GAP) / 2
     for word, view in [("fast", "bse_low"), ("slow", "bse_high")]:
-        ax = add_box(fig, left, PHOTO_BOTTOM, PHOTO_SIZE, PHOTO_SIZE)
+        ax = add_photo_box(fig, left, PHOTO_BOTTOM, PHOTO_SIZE)
         show_photo(ax, cut_outs[view])
-        write(fig, left + PHOTO_SIZE / 2, PHOTO_BOTTOM - 0.45, f"{word} {dwell_label(region, view)}",
+        write(fig, left + PHOTO_SIZE / 2, PHOTO_BOTTOM - 0.42, f"{word} {dwell_label(region, view)}",
               size=MEDIUM_TEXT, weight="bold")
         left += PHOTO_SIZE + GAP
 
-    write(fig, 8, 1.3, NAMES, size=MEDIUM_TEXT)
-    write(fig, 8, 0.6, TEAM_LINE, size=SMALL_TEXT + 2, color=SECONDARY_TEXT_COLOR)
+    write(fig, 8, 1.2, NAMES, size=MEDIUM_TEXT)
+    write(fig, 8, 0.58, TEAM_LINE, size=SMALL_TEXT + 2, color=SECONDARY_TEXT_COLOR)
 
     save_picture(fig, OUTPUT)
 

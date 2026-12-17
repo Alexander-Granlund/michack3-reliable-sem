@@ -19,14 +19,15 @@ from pathlib import Path
 # Alexander's loader from step 2.
 from measure_darkness import load_photo
 
-from plots_common import SECONDARY_TEXT_COLOR
 from plots_examples import DECISIONS, check_same_as_saved, dark_smooth_mask, load_decisions
-from plots_video_common import (MEDIUM_TEXT, SMALL_TEXT, add_box, colour_in, load_answer, new_picture, outline,
-                                save_picture, show_picture, write)
+from plots_video_common import (MEDIUM_TEXT, SECONDARY_TEXT_COLOR, SMALL_TEXT, TEXT_COLOR, WARNING_COLOR, add_header,
+                                add_photo_box, colour_in, load_answer, new_picture, outline, save_picture,
+                                show_picture, write)
 
 OUTPUT = Path("figures/video_scene6.png")
+HEADER = "Limits + thanks"  # the scene title in report/video_script_simple.md
 REGION = "Q980_0h_WC_Overview_Nital"
-WRONG_COLOR = "#f47230"  # orange, the same "wrongly added" colour as in figures/examples.png
+WRONG_COLOR = WARNING_COLOR  # orange (#f47230), the same "wrongly added" colour as in figures/examples.png
 
 LIMITS = [
     "Austenite is smooth like carbide\nand fools even the slow photo",
@@ -40,10 +41,10 @@ CREDITS = [
     "HCCI dataset: Bachmann et al., Zenodo 10.5281/zenodo.21931379 (CC BY 4.0)",
 ]
 
-PHOTO_SIZE = 4.9   # inches: side of the square photo
+PHOTO_SIZE = 4.6   # inches: side of the square photo
 PHOTO_LEFT = 0.6
-PHOTO_BOTTOM = 3.65
-TEXT_LEFT = 6.4    # inches from the left edge: where the limits start
+PHOTO_BOTTOM = 3.3
+TEXT_LEFT = 6.2    # inches from the left edge: where the limits start
 
 
 def main():
@@ -56,24 +57,25 @@ def main():
     wrongly_added = our_map & ~answer   # we say carbide, the answer mask says no
 
     fig = new_picture()
+    add_header(fig, 6, HEADER)
 
-    # Left: the photo.
-    ax = add_box(fig, PHOTO_LEFT, PHOTO_BOTTOM, PHOTO_SIZE, PHOTO_SIZE)
+    # Left: the photo. Orange frame: it shows a mistake.
+    ax = add_photo_box(fig, PHOTO_LEFT, PHOTO_BOTTOM, PHOTO_SIZE, frame_color=WARNING_COLOR)
     show_picture(ax, colour_in(photo, wrongly_added, color=WRONG_COLOR, strength=0.75))
     outline(ax, answer, width=1.5)
-    write(fig, PHOTO_LEFT, PHOTO_BOTTOM - 0.4, "Orange = wrongly counted as carbide.", size=SMALL_TEXT - 2,
+    write(fig, PHOTO_LEFT, PHOTO_BOTTOM - 0.42, "Orange = wrongly counted as carbide.", size=SMALL_TEXT - 2,
           color=SECONDARY_TEXT_COLOR, align="left")
-    write(fig, PHOTO_LEFT, PHOTO_BOTTOM - 0.8, "Green outline = real carbide.", size=SMALL_TEXT - 2,
+    write(fig, PHOTO_LEFT, PHOTO_BOTTOM - 0.82, "Green outline = real carbide.", size=SMALL_TEXT - 2,
           color=SECONDARY_TEXT_COLOR, align="left")
 
-    # Right: the three limits.
-    write(fig, TEXT_LEFT, 8.15, "Our limits", size=40, weight="bold", align="left")
-    y = 6.85
+    # Right: the three limits, each with an orange dot.
+    write(fig, TEXT_LEFT, 7.55, "Our limits", size=40, weight="bold", align="left")
+    y = 6.35
     for limit in LIMITS:
-        write(fig, TEXT_LEFT, y, "•", size=MEDIUM_TEXT + 4, align="left")
+        write(fig, TEXT_LEFT, y, "•", size=MEDIUM_TEXT + 4, color=WARNING_COLOR, align="left")
         fig.text((TEXT_LEFT + 0.45) / 16, (y + 0.28) / 9, limit, fontsize=MEDIUM_TEXT, ha="left", va="top",
-                 linespacing=1.25, color="#191919")
-        y -= 1.45
+                 linespacing=1.25, color=TEXT_COLOR)
+        y -= 1.4
 
     # Bottom: where the code is, and whose work we built on.
     write(fig, 8, 1.75, CODE_LINK, size=MEDIUM_TEXT, weight="bold")
