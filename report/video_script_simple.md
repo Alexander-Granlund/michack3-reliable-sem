@@ -25,7 +25,7 @@ About 310 spoken words, about 2:10 at a calm pace (limit: 3:00). Numbers come fr
 > "We use two clues. Darkness: we blur the photo strongly and let the computer pick a cut-off for each photo. On the fast photo, that's 10 points off. Smoothness: carbide is smooth, metal is grainy. On the clean slow photo, both clues together reach 4.5 points. On the noisy fast photo, this clue is less reliable."
 
 ## Scene 4: Knowing when to worry (1:10-1:35) · Alexander
-**On screen:** AsCast_Detail_Nital. Left: starter's answer, label "Starter: 51 points off, risk score 0". Right: two warning lights (nudge green, disagree red). Arrow to the slow photo: "48 → 2 points off".
+**On screen:** `figures/video_scene4.png`, full screen: AsCast_Detail_Nital. Left: the starter's answer on the fast photo, "51 points off", "its risk score: 0". Middle: our two warning lights (nudge calm = dark ring, disagree ALARM = orange) and "Buy the slow photo →". Right: our answer on the slow photo, "48 → 2 points off".
 
 > "So when should we buy the slow photo? We use two warning lights, from the fast photo alone. One: nudge the cut-off. If the answer jumps, it's shaky. Two: compare both methods. If they disagree, something's wrong. Here, the starter code was 51 points off and said 'no risk'. Our disagree light caught it, and 48 points off became 2."
 
