@@ -4,7 +4,7 @@ Worker 2 (Bogdan + Claude Code), Wed Dec 16 2026, for Alexander (worker 1).
 
 **What this is:** a fix list for the summary. Every number and every statement that can be checked was compared with our results files and code. **I did not change the summary.**
 
-**Status, Thu Dec 17 (worker 1):** 9 of the 13 points are fixed in the summary and marked FIXED below. Still open, all optional: B6, B8, B9 and B10. The "Now:" quotes are from the old text.
+**Status, Thu Dec 17 (worker 1):** 9 of the 13 points are fixed in the summary and marked FIXED below. Still open, all optional: B6, B8, B9 and B10. **Update Thu Dec 17 12:50 (worker 1, judge pass):** B6, B8 (section 1), B9 and B10 (short form, "with the smoothness clue") are now in the summary too; it still fits 2 pages. The "Now:" quotes are from the old text.
 
 **Checked again, Thu Dec 17 (worker 2):** I compared the 9 FIXED points with the summary of commit `4826593` (after the three last cuts). All 9 are done: the old wording is gone and the new wording is there. Each has a "Done" line with the reason. None is still open. Part D (the video script and the README) has nothing open either: its two last points are marked FIXED there.
 

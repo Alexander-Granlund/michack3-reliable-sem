@@ -13,11 +13,11 @@ We measure how much of each SEM photo of high-chromium cast iron is carbide (the
 
 ## 1. Problem and data
 
-We use the challenge subset of the HCCI dataset (Bachmann et al.): 12 regions from 3 specimens (AsCast, Q980_0h_WC, Q980_9h_AC). Each specimen has 4 regions: two zoom levels times two etchings (Nital, Vilella). Each region is photographed four ways: SE or BSE detector, fast (0.3 or 0.5 µs per pixel) or slow (10 µs). One expert mask per region marks the carbide.
+We use the challenge subset of the HCCI dataset (Bachmann et al.): 12 regions from 3 specimens (AsCast, Q980_0h_WC, Q980_9h_AC). Each specimen has 4 regions: two zoom levels times two etchings (Nital, Vilella). Each region is photographed four ways: SE or BSE detector, fast (0.3 or 0.5 µs per pixel) or slow (10 µs). One reference mask per region marks the eutectic (large) carbide; it was made by a segmentation program, then corrected by an expert.
 
 In BSE photos, carbide is darker than the surrounding metal in all 12 regions. It contains light carbon atoms, which lowers the average atomic number, and lighter atoms bounce back fewer electrons (Goldstein et al., 2018). But the gray level shifts from specimen to specimen, so one fixed cut-off fails. The starter's two methods lose to guessing the training average (Otsu 15.67 and fixed cut-off 20.06 vs 14.26 points).
 
-The Nital and Vilella regions show the same six spots. So we always test on a whole held-out specimen, and choose every setting on the other two (the training specimens).
+The Nital and Vilella regions show the same six spots. So we always test on a whole held-out specimen, and tune the blur, the clue mix and the warning limits on the other two (the training specimens).
 
 ## 2. Method
 
@@ -42,7 +42,7 @@ In the table, errors (in points) are averaged within each held-out specimen, the
 | Trust rule | 7 / 12 | 6.23 | 6.03 | 7.61 | 50% | 0.71 |
 | Ours, always slow | 12 / 12 | 10.40 | 4.52 | – | 17% | 0.66 |
 
-*The warning lights find the big mistakes.* Our two largest fast-photo errors were both ranked most worrying in their specimen. The slow photo cut them from 48.4 to 2.1 points and from 23.7 to 13.0. Of the 64 ways to pick one region per specimen, only 2 do better than ours. Per specimen, the worry order beats random in AsCast (4.74 against 13.49) and Q980_0h_WC (7.51 against 8.95). In Q980_9h_AC the fast photo is already good (3.38), and random is slightly better (3.34 against 3.63).
+*The warning lights find the big mistakes.* Our two largest fast-photo errors were both ranked most worrying in their specimen. The slow photo, with the smoothness clue, cut them from 48.4 to 2.1 points and from 23.7 to 13.0. Of the 64 ways to pick one region per specimen, only 2 do better than ours. Per specimen, the worry order beats random in AsCast (4.74 against 13.49) and Q980_0h_WC (7.51 against 8.95). In Q980_9h_AC the fast photo is already good (3.38), and random is slightly better (3.34 against 3.63).
 
 *Deciding one region at a time is harder.* The trust rule beats random on average (6.03 against 7.61), but 8 of the 24 possible random picks do better.
 
@@ -55,7 +55,7 @@ In the table, errors (in points) are averaged within each held-out specimen, the
 
 *Blind spot: smooth austenite.* Austenite is another form of the metal. In AsCast it is smooth like carbide and fools the smoothness clue. In Q980_0h_WC it is fairly dark and mostly fools the darkness clue. Even with the slow photo, two answers are more than 10 points off (10.6 and 13.0). The first was only 0.1 points off with the fast photo: smoothness made the slow answer worse. In those two, 64.6% and 86.9% of the pixels we wrongly count as carbide are austenite.
 
-*A fix we tested and left out.* We erased the pixels that are brightest in the SE photo from the carbide map. With slow photos everywhere, the error fell from 4.52 to 3.06 points. But with one training region removed, the gain was gone (4.89 against 4.51 without the fix). In two of three specimens, an SE photo put in the wrong place worked about as well.
+*A fix we tested and left out.* We erased the pixels that are brightest in the SE photo from the carbide map. With slow photos everywhere, the error fell from 4.52 to 3.06 points. But with one training region removed, the gain was gone (4.89 against 4.51 without the fix). In two of three specimens, some SE photos put in the wrong place worked as well as the right one.
 
 *No way to give up.* We tested two warning signs for a slow answer that is still wrong. Neither worked: the loudest warning was for an answer only 2.1 points off. So our method always gives a number, even a wrong one.
 

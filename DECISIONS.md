@@ -717,3 +717,10 @@ This closes the open question in my note above ("Open, for Alexander to decide")
   random picks.") is true as it is. But "The luckiest of 20 random runs reached 5.97" and "(best: 5.05)" stand right above the
   figure, and the figure now shows 4.96 and 4.55 at these two places. The replacement sentences are B2 and B3 in
   `report/summary_number_check.md`. Point B2 there no longer suggests a new caption: that suggestion was written for option A.
+
+## 2026-12-17 (midday): Judge-style polish, no method or number changes (Worker 1)
+
+- Summary: added IoU (the challenge asks for it), the per-specimen result of the worry order against random, "all our code was
+  written during the hackathon", and the open optional points B6, B8, B9 and B10 of `report/summary_number_check.md`. Still 2 pages.
+- README now opens with our title, team, headline result and where to look; the starter's text is marked as such.
+- The Colab notebook now clones this repository instead of the starter.
