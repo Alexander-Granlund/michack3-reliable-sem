@@ -1,10 +1,11 @@
-# Know when to stop
+# Fast first, slow if unsure
 
-> **Team members and AI assistants: start with [TEAM.md](TEAM.md)** (goal, who does what, setup, rules).
+**[Microscopy Hackathon 3](https://kaliningroup.github.io/mic_hackathon_3/), Problem 3.19 "Know when to stop"** · Alexander Granlund, Bogdan Olsson · Chalmers University of Technology (student team)
 
-**Can an SEM workflow tell when a microstructure measurement is reliable—and when another image would help?**
+We measure the **eutectic-carbide area fraction** in SEM photos of high-chromium cast iron, and decide for each region whether the cheap fast BSE photo is good enough or the slow one is worth buying. With one slow photo per specimen (3 of 12), chosen by two warning lights from the fast photo, the error is **5.29 percentage points**, against 8.59 for random picks of the same size and 9.95 for never buying one. Each specimen is held out in turn.
 
-A challenge for [Microscopy Hackathon 3](https://kaliningroup.github.io/mic_hackathon_3/). Measure the **eutectic-carbide area fraction** in high-chromium cast iron, then decide whether to accept the measurement, request another recorded view, or abstain.
+**Where to look:** the 2-page summary [report/summary_simple.md](report/summary_simple.md) · every number in [figures/results_table.md](figures/results_table.md) · our method and how to run it [below](#our-method-team-submission) · the reasoning behind each choice in [DECISIONS.md](DECISIONS.md).
+Our working files show how we got there but are not the final versions: older drafts (`report/summary.md`, `report/video_script.md`), check lists (`report/summary_number_check.md`, `report/fresh_clone_check.md`), plans (`PLAN.md`, `TASK_SE_FIX.md`), team notes (`TEAM.md`, `CLAUDE.md`, `notes/`).
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Alexander-Granlund/michack3-reliable-sem/blob/main/notebooks/01_getting_started.ipynb) **or [run locally](#run-locally)**
 
@@ -72,7 +73,11 @@ This takes about 6 minutes. The trust scripts print one line and then stay quiet
 
 Details: [DECISIONS.md](DECISIONS.md), entries "Give up" and "SE fix" of Dec 16.
 
-## The scientific problem
+## The challenge (from the starter repository)
+
+*The rest of this README is the challenge text and setup of the [starter repository](https://github.com/DL4EM/michack3-reliable-sem), with our clone address and credits filled in. The question it asks: can an SEM workflow tell when a microstructure measurement is reliable, and when another image would help?*
+
+### The scientific problem
 
 High-chromium cast iron contains hard carbides within a metallic matrix. Carbide amount and morphology, together with the matrix, influence its response to abrasive wear; measuring these features is part of understanding the material. See, for example, [this study of carbide fraction and wear](https://doi.org/10.1016/j.wear.2022.204312). Here the measurement is deliberately specific: **what fraction of the imaged area is occupied by eutectic carbides?** A segmentation turns that question into a number by counting carbide pixels. The challenge concerns this two-dimensional measurement, rather than predicting wear resistance or inferring a bulk volume fraction from a single crop.
 
@@ -84,7 +89,7 @@ The [public HCCI dataset](https://doi.org/10.5281/zenodo.21931379) makes a secon
 
 Teams can explore whether detector agreement exposes unreliable measurements, whether an uncertainty estimate predicts which regions benefit from high dwell, or whether complementary SE contrast resolves errors that more BSE signal does not. Better segmentation may also make the first image sufficient more often. These are open questions in this subset: the [starter quality gate](docs/baseline-results.md) does not outperform random upgrades, although some individual regions improve with high dwell. A useful result should explain which measurements became more reliable, where additional observations helped, and where the method still needed to abstain.
 
-## What to build
+### What to build
 
 Build a method that returns a carbide-area fraction, a confidence or reliability estimate, and a decision to **accept, request another view, or abstain**. A segmentation is a useful explanation of the measurement; a direct fraction predictor is also possible. You can focus on better measurement and confidence first, then use the replay interface to add acquisition decisions.
 
@@ -94,11 +99,11 @@ The reference masks are approximate annotations, and only three specimens are av
 
 Your deliverable is a runnable method, an error–cost–coverage plot and a short explanation of the findings. The starter writes `roi_results.csv`, `summary.json` and notebook plots. See the [challenge](docs/challenge.md) and [three-day plan](docs/plan.md) for further guidance.
 
-## Start here
+### Start here
 
 Both routes use the same notebook. The baseline runs on CPU; no laptop GPU is needed.
 
-### Google Colab
+#### Google Colab
 
 Click **Open in Colab** above, choose **File → Save a copy in Drive**, then **Runtime → Run all**. Setup and dependencies are automatic. The first run uses a small synthetic dataset and produces measurements, plots and a results ZIP.
 
@@ -106,7 +111,7 @@ For the experimental data, set `USE_PUBLIC_DATA = True` and rerun from that cell
 
 For a neural-network extension, select **Runtime → Change runtime type → GPU** and rerun setup. GPU availability varies; the supplied NumPy/SciPy baseline stays on CPU. Save the notebook and export results before the session ends. See [the Colab guide](docs/colab.md).
 
-### Run locally
+#### Run locally
 
 Use Python 3.10 or newer:
 
@@ -128,7 +133,7 @@ python scripts/make_demo.py
 python scripts/run_baseline.py --data data/demo --output results/demo --abstain
 ```
 
-## Public data
+### Public data
 
 The [HCCI dataset](https://doi.org/10.5281/zenodo.21931379) provides matched SEM views of the same regions. This starter selects **12 regions × SE/BSE × low/high dwell**, from three specimens imaged with a Helios NanoLab at 10 kV. The downloader checks alignment and shared reference masks, then applies the same central 1024 × 1024 crop to every view and label.
 
@@ -142,6 +147,6 @@ python scripts/run_baseline.py --data data/processed --output results/public_ots
 
 The downloader retrieves selected members of the 4.3 GB source archive using HTTP Range. It stops if the server refuses partial retrieval. For an existing archive, use `python scripts/download_data.py --archive '/path/to/HCCI Dataset .zip'`. See [the data guide](data/README.md) for integrity checks, preprocessing and full-frame options.
 
-## Data and code rights
+### Data and code rights
 
 Code: [MIT](LICENSE), both the starter's (© MicHack3 challenge contributors) and our additions (© Alexander Granlund and Bogdan Olsson). Dataset: **CC BY 4.0**, © its original creators. Cite Bachmann, Stiefel, Müller and Mücklich, *A Systematically Designed Open-Access SEM Dataset and Robustness Benchmark for Machine Learning-Based Microstructure Segmentation: A High-Chromium Cast Iron Case Study*, Zenodo v1, DOI [10.5281/zenodo.21931379](https://doi.org/10.5281/zenodo.21931379). Dataset rights are separate from the code license.

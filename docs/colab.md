@@ -1,6 +1,6 @@
 # Run in Google Colab
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/DL4EM/michack3-reliable-sem/blob/main/notebooks/01_getting_started.ipynb)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Alexander-Granlund/michack3-reliable-sem/blob/main/notebooks/01_getting_started.ipynb)
 
 1. Open the notebook and choose **File → Save a copy in Drive**.
 2. Select **Runtime → Run all** for the default synthetic demo. Setup downloads the project and installs its dependencies automatically.
