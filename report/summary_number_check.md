@@ -6,7 +6,7 @@ Worker 2 (Bogdan + Claude Code), Wed Dec 16 2026, for Alexander (worker 1).
 
 **Status, Thu Dec 17 (worker 1):** 9 of the 13 points are fixed in the summary and marked FIXED below. Still open, all optional: B6, B8, B9 and B10. The "Now:" quotes are from the old text.
 
-**Checked again, Thu Dec 17 (worker 2):** I compared the 9 FIXED points with the summary of commit `4826593` (after the three last cuts). All 9 are done: the old wording is gone and the new wording is there. Each has a "Done" line with the reason. None is still open.
+**Checked again, Thu Dec 17 (worker 2):** I compared the 9 FIXED points with the summary of commit `4826593` (after the three last cuts). All 9 are done: the old wording is gone and the new wording is there. Each has a "Done" line with the reason. None is still open. Part D (the video script and the README) has nothing open either: its two last points are marked FIXED there.
 
 ## Short answer
 
@@ -128,9 +128,11 @@ Worker 2 (Bogdan + Claude Code), Wed Dec 16 2026, for Alexander (worker 1).
 
 ## D. Same topics in other files
 
-`report/video_script_simple.md` (text of commit `05c9d51`, 19:44). Already fixed by you and fine: the scene 2 text, the scene 5 picture, "3.6 times", and the scene 5 source line (now "of all 64 possible random picks, only 2 are better than ours"). Still open:
-- **Scene 3, voice:** "On the noisy fast photo, everything looks grainy." is the B11 sentence. A short safe version: "On the noisy fast photo, this clue is less reliable."
-- **Scenes 1, 3, 4 and 6, "On screen":** there is a finished picture for each of them too (`figures/video_scene1.png`, `video_scene3.png`, `video_scene4.png`, `video_scene6.png`). Scene 6 still names the right panel of `figures/examples.png`.
+`report/video_script_simple.md` (text of commit `05c9d51`, 19:44). Already fixed by you and fine: the scene 2 text, the scene 5 picture, "3.6 times", and the scene 5 source line (now "of all 64 possible random picks, only 2 are better than ours"). Two points were still open then. Both are fixed now (Thu Dec 17):
+- **Scene 3, voice. FIXED (commit `38b1a3c`):** "On the noisy fast photo, everything looks grainy." is the B11 sentence. A short safe version: "On the noisy fast photo, this clue is less reliable."
+  - Done (checked Dec 17): the voice now says "On the noisy fast photo, this clue is less reliable."
+- **Scenes 1, 3, 4 and 6, "On screen". FIXED (commits `414045d` and `e84adfb`):** there is a finished picture for each of them too (`figures/video_scene1.png`, `video_scene3.png`, `video_scene4.png`, `video_scene6.png`). Scene 6 still names the right panel of `figures/examples.png`.
+  - Done (checked Dec 17): the "On screen" note of every scene now names its picture (`figures/video_scene1.png` to `video_scene6.png`). Scene 6 no longer names `figures/examples.png`.
 
 `README.md`, "Known limits": fixed by you in commit `05c9d51` (which clue austenite fools, 13.0 and 10.6, 2 of 64 and 8 of 24 random picks). I checked the new sentences against the results table; nothing is left here.
 
