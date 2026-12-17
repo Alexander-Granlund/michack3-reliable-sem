@@ -6,7 +6,7 @@ About 310 spoken words, about 2:10 at a calm pace (limit: 3:00). Numbers come fr
 ---
 
 ## Scene 1: The question (0:00-0:20) · Bogdan
-**On screen:** title "Fast first, slow if unsure", names, "Chalmers · Student team · Problem 3.19". One fast BSE photo next to the slow photo of the same spot.
+**On screen:** `figures/video_scene1.png`, full screen: title "Fast first, slow if unsure", the fast BSE photo ("fast 0.3 µs") next to the slow photo of the same spot ("slow 10 µs"), names, "Chalmers · Student team · Problem 3.19".
 
 > "An electron microscope can photograph a spot fast or slow. The fast photo is cheap but noisy. The slow one is clean, but takes twenty times longer or more. Our question: can the computer tell when the fast photo is good enough?"
 
@@ -20,7 +20,7 @@ About 310 spoken words, about 2:10 at a calm pace (limit: 3:00). Numbers come fr
 *Numbers:* starter fixed cut-off 20.1, starter Otsu 15.7, guess the average 14.3 (`figures/results_table.md`, fast scan).
 
 ## Scene 3: How we measure (0:45-1:10) · Alexander
-**On screen:** one photo in 3 small steps: photo → blurred → carbide coloured in. Text: "Fast photo, darkness: 10 points off. Slow photo, darkness + smoothness: 4.5 points off."
+**On screen:** `figures/video_scene3.png`, full screen: one fast photo in 3 steps, "1 Fast photo" → "2 Blur it" → "3 Dark = carbide" (carbide coloured in blue). Below, two boxes: "Fast photo, darkness", "10 points off" and "Slow photo, darkness + smoothness", "4.5 points off".
 
 > "We use two clues. Darkness: we blur the photo strongly and let the computer pick a cut-off for each photo. On the fast photo, that's 10 points off. Smoothness: carbide is smooth, metal is grainy. On the clean slow photo, both clues together reach 4.5 points. On the noisy fast photo, this clue is less reliable."
 
@@ -37,7 +37,7 @@ About 310 spoken words, about 2:10 at a calm pace (limit: 3:00). Numbers come fr
 *Source:* worry order 1 per sample 5.29 pp at 2.90 µs/px; always slow 4.52 at 10.40 (10.40 ÷ 2.90 = 3.6 times); random same budget 8.59 on average (of all 64 possible random picks, only 2 are better than ours).
 
 ## Scene 6: Limits + thanks (1:55-2:15) · Alexander
-**On screen:** left, Q980_0h_WC_Overview_Nital with wrongly added pixels in orange (right panel of `figures/examples.png`). Right: 3 short bullets. Bottom: GitHub link, "Starter code: DL4EM/michack3-reliable-sem (MIT) · HCCI dataset: Bachmann et al., Zenodo 10.5281/zenodo.21931379 (CC BY 4.0)".
+**On screen:** `figures/video_scene6.png`, full screen. Left: the slow photo of Q980_0h_WC_Overview_Nital, with the pixels we wrongly count as carbide in orange and the real carbide outlined in green. Right: "Our limits" and 3 short bullets. Bottom: GitHub link, then two lines: "Starter code: DL4EM/michack3-reliable-sem (MIT)" and "HCCI dataset: Bachmann et al., Zenodo 10.5281/zenodo.21931379 (CC BY 4.0)".
 
 > "Our limits: austenite, another form of the metal, is smooth like carbide and fools even the slow photo. A fix using the SE photo only truly helped one spot, so we left it out. With three samples, we're better on average, not always. Our code is on GitHub. Thanks to the starter code and the HCCI dataset by Bachmann and colleagues."
 
