@@ -18,7 +18,7 @@ From the repository root, with the virtual environment active.
 First the results (the `results/` folder is not in git, so every computer makes its own):
 
 ```powershell
-# starter baselines (from TEAM.md), about 2 minutes each
+# starter baselines, about 2 minutes each
 python scripts/run_baseline.py --data data/processed --output results/public --abstain
 python scripts/run_baseline.py --data data/processed --output results/public_otsu --method otsu --abstain
 # our method (Alexander's steps 8b and 9), about 2 minutes each
@@ -63,10 +63,9 @@ python scripts/plots_video_scene6.py    # our limits, the GitHub link, the credi
 | `trust_rule_decisions.md` | `plots_trust_rule.py` | Per region: both warning lights, the worry score and its rank, what each of our policies chose, the errors, and the trust rule's limits N and D per held-out specimen. |
 | `random_seeds_table.md` | `plots_random_seeds.py` | The starter's random control for seeds 0-19 and its exact average over all random picks, rebuilt from saved results. Checked: reproduces the benchmark's own seed exactly. |
 
-Worker 3's figure plan (`notes/04_hackathon_rubric_and_figure_plan.md`, section 3) maps onto this:
 Figure 1 = `tradeoff.png`, Figure 3 = `regions.png`, Figure 4 = `examples.png`, Table 1 =
-`results_table.md` / `.csv`. Figure 2 (risk-coverage, abstaining) is not made: our method never
-gives up (Alexander's decision on Dec 16 in DECISIONS.md: no fair test is possible with 3
+`results_table.md` / `.csv`. There is no risk-coverage figure (abstaining): our method never
+gives up (decision of Dec 16 in DECISIONS.md: no fair test is possible with 3
 specimens). The starter's abstain result is in `tradeoff.png` and the table; the closest
 diagnostic for us is the third panel of `warnings.png`.
 

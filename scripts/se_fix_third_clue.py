@@ -50,7 +50,7 @@ OUTPUT = Path("results/se_fix")
 # would have no valley to find (the same reason as in step 3).
 SE_SHARES = [0.0, 0.25, 0.5, 0.75]
 
-# What step 3 got on the slow BSE photo (DECISIONS.md and TASK_SE_FIX.md).
+# What step 3 got on the slow BSE photo (DECISIONS.md).
 STEP3_REPORTED = {"AsCast": 5.05, "Q980_0h_WC": 5.31, "Q980_9h_AC": 3.21}
 
 

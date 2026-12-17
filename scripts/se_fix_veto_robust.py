@@ -11,7 +11,7 @@ to 3.06 pp. Three questions before anyone builds on that number.
      b. the veto's blur and darkness weight with the veto switched off
         (only a look: it shows what the changed blur does on its own)
      c. step 3's blur and darkness weight, only the veto share picked on
-        training (fair; this is the veto exactly as TASK_SE_FIX.md words it)
+        training (fair; this is the veto exactly as the SE fix note in DECISIONS.md words it)
      d. the SE veto with everything picked together (the row from se_fix_veto.py)
 
 2. Does the result survive when one training region is missing?

@@ -5,7 +5,7 @@
 
 <!-- Simple version, written step by step with Alexander (Dec 16). Target: about 1,000 words + 1 table + 1 figure = 2 pages.
      Tested layout that fits 2 A4 pages: margins 0.7 inch (1.8 cm), Arial 10 pt, figure 4.2 inches (10.7 cm) wide.
-     Numbers come from figures/results_table.md. Worker 3's longer draft is report/summary.md (kept unchanged). -->
+     Numbers come from figures/results_table.md. -->
 
 ## Abstract
 
