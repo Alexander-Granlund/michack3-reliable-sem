@@ -4,7 +4,7 @@
 
 We measure the **eutectic-carbide area fraction** in SEM photos of high-chromium cast iron, and decide for each region whether the cheap fast BSE photo is good enough or the slow one is worth buying. With one slow photo per specimen (3 of 12), chosen by two warning lights from the fast photo, the error is **5.29 percentage points**, against 8.59 for random picks of the same size and 9.95 for never buying one. Each specimen is held out in turn.
 
-**Where to look:** the 2-page summary [report/summary_simple.md](report/summary_simple.md) · every number in [figures/results_table.md](figures/results_table.md) · our method and how to run it [below](#our-method-team-submission) · the reasoning behind each choice in [DECISIONS.md](DECISIONS.md).
+**Where to look:** the [2-minute video](https://www.youtube.com/watch?v=jisyZ7J47xI) · the 2-page summary [report/summary_simple.md](report/summary_simple.md) · every number in [figures/results_table.md](figures/results_table.md) · our method and how to run it [below](#our-method-team-submission) · the reasoning behind each choice in [DECISIONS.md](DECISIONS.md).
 Our working files show how we got there but are not the final versions: older drafts (`report/summary.md`, `report/video_script.md`), check lists (`report/summary_number_check.md`, `report/fresh_clone_check.md`), plans (`PLAN.md`, `TASK_SE_FIX.md`), team notes (`TEAM.md`, `CLAUDE.md`, `notes/`).
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Alexander-Granlund/michack3-reliable-sem/blob/main/notebooks/01_getting_started.ipynb) **or [run locally](#run-locally)**
