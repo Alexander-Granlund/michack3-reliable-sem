@@ -31,22 +31,22 @@ The Nital and Vilella regions show the same six spots. So we always test on a wh
 
 ## 3. Results
 
-In the table, errors (in points) are averaged within each held-out specimen, then over the three. "Random" buys the same number of slow photos per specimen but picks the regions blindly. A *wrong stop* is an answer more than 5 points off.
+In the table, errors (in points) are averaged within each held-out specimen, then over the three. "Random" buys the same number of slow photos per specimen but picks the regions blindly. A *wrong stop* is an answer more than 5 points off. *IoU* (0 to 1) says how well our carbide map overlaps the expert mask.
 
-| Policy | Slow photos | Beam time (µs/pixel) | Mean error | Random picks | Wrong stops |
-|---|---:|---:|---:|---:|---:|
-| Starter (Otsu), always fast | 0 / 12 | 0.40 | 15.67 | – | 75% |
-| Ours, always fast | 0 / 12 | 0.40 | 9.95 | – | 58% |
-| **Worry order, 1 per specimen** | **3 / 12** | **2.90** | **5.29** | **8.59** | **50%** |
-| Worry order, 2 per specimen | 6 / 12 | 5.40 | 4.61 | 7.24 | 33% |
-| Trust rule | 7 / 12 | 6.23 | 6.03 | 7.61 | 50% |
-| Ours, always slow | 12 / 12 | 10.40 | 4.52 | – | 17% |
+| Policy | Slow photos | Beam time (µs/pixel) | Mean error | Random picks | Wrong stops | IoU |
+|---|---:|---:|---:|---:|---:|---:|
+| Starter (Otsu), always fast | 0 / 12 | 0.40 | 15.67 | – | 75% | 0.48 |
+| Ours, always fast | 0 / 12 | 0.40 | 9.95 | – | 58% | 0.70 |
+| **Worry order, 1 per specimen** | **3 / 12** | **2.90** | **5.29** | **8.59** | **50%** | **0.74** |
+| Worry order, 2 per specimen | 6 / 12 | 5.40 | 4.61 | 7.24 | 33% | 0.70 |
+| Trust rule | 7 / 12 | 6.23 | 6.03 | 7.61 | 50% | 0.71 |
+| Ours, always slow | 12 / 12 | 10.40 | 4.52 | – | 17% | 0.66 |
 
-*The warning lights find the big mistakes.* Our two largest fast-photo errors were both ranked most worrying in their specimen. The slow photo cut them from 48.4 to 2.1 points and from 23.7 to 13.0. Of the 64 ways to pick one region per specimen, only 2 do better than ours.
+*The warning lights find the big mistakes.* Our two largest fast-photo errors were both ranked most worrying in their specimen. The slow photo cut them from 48.4 to 2.1 points and from 23.7 to 13.0. Of the 64 ways to pick one region per specimen, only 2 do better than ours. Per specimen, the worry order beats random in AsCast (4.74 against 13.49) and Q980_0h_WC (7.51 against 8.95). In Q980_9h_AC the fast photo is already good (3.38), and random is slightly better (3.34 against 3.63).
 
 *Deciding one region at a time is harder.* The trust rule beats random on average (6.03 against 7.61), but 8 of the 24 possible random picks do better.
 
-*The lights miss the medium mistakes.* With three slow photos, half of the answers are still wrong stops, about the same as for random picks (48%). For the trust rule, random does better here (38% against 50%).
+*The lights miss the medium mistakes.* With one slow photo per specimen, half of the answers are still wrong stops, about the same as for random picks (48%). For the trust rule, random does better here (38% against 50%).
 
 ![Figure 1](../figures/tradeoff.png)
 *Figure 1. Mean error against beam time. Blue: ours. Orange: starter. Diamonds: average of all random picks. Shaded band: all possible random picks, from lowest to highest error.*
@@ -65,6 +65,6 @@ In the table, errors (in points) are averaged within each held-out specimen, the
 
 ## Credits
 
-Our code is a fork of the challenge starter DL4EM/michack3-reliable-sem (MIT). We reuse its data downloader, `normalize`, `otsu` and `summarize`. The photos and masks come from the HCCI dataset by Bachmann, Stiefel, Müller and Mücklich (Zenodo, DOI 10.5281/zenodo.21931379, CC BY 4.0). AI assistants (Claude, Gemini) helped write the code, figures and text.
+Our code is a fork of the challenge starter DL4EM/michack3-reliable-sem (MIT). We reuse its data downloader, `normalize`, `otsu` and `summarize`. The photos and masks come from the HCCI dataset by Bachmann, Stiefel, Müller and Mücklich (Zenodo, DOI 10.5281/zenodo.21931379, CC BY 4.0). AI assistants (Claude, Gemini) helped write the code, figures and text. We wrote all our code during the hackathon (Dec 15–17, 2026).
 
-**References.** Goldstein et al., *Scanning Electron Microscopy and X-Ray Microanalysis*, Springer, 2018. Otsu, *A Threshold Selection Method from Gray-Level Histograms*, IEEE Trans. Systems, Man, and Cybernetics 9(1), 62–66, 1979.
+**References.** Goldstein et al., *Scanning Electron Microscopy and X-Ray Microanalysis*, Springer, 2018. Otsu, IEEE Trans. Systems, Man, and Cybernetics 9(1), 62–66, 1979.
