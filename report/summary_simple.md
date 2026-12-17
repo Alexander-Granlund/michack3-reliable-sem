@@ -3,7 +3,8 @@
 **Microscopy Hackathon 3, Problem 3.19 ("Know when to stop")** · Alexander Granlund, Bogdan Olsson · Chalmers University of Technology (student team)
 **Code:** https://github.com/Alexander-Granlund/michack3-reliable-sem · **Video:** [YouTube link]
 
-<!-- Simple version, written step by step with Alexander (Dec 16). Target: about 1,000 words + 1 table + 2 figures = 2 pages.
+<!-- Simple version, written step by step with Alexander (Dec 16). Target: about 1,000 words + 1 table + 1 figure = 2 pages.
+     Tested layout that fits 2 A4 pages: margins 0.7 inch (1.8 cm), Arial 10 pt, figure 4.2 inches (10.7 cm) wide.
      Numbers come from figures/results_table.md. Worker 3's longer draft is report/summary.md (kept unchanged). -->
 
 ## Abstract
@@ -14,7 +15,7 @@ We measure how much of each SEM photo of high-chromium cast iron is carbide (the
 
 We use the challenge subset of the HCCI dataset (Bachmann et al.): 12 regions from 3 specimens (AsCast, Q980_0h_WC, Q980_9h_AC). Each specimen has 4 regions: two zoom levels times two etchings (Nital, Vilella). Each region is photographed four ways: SE or BSE detector, fast (0.3 or 0.5 µs per pixel) or slow (10 µs). One expert mask per region marks the carbide.
 
-In BSE photos, carbide is darker than the surrounding metal in all 12 regions. It contains light carbon atoms, which lowers the average atomic number, and lighter atoms bounce back fewer electrons (Goldstein et al., 2018). But the gray level shifts from specimen to specimen, so one fixed cut-off fails. The starter's two methods lose to guessing the training average (Otsu 15.67 and fixed cut-off 20.06 vs 14.26 points), and its quality gate trusted the wrong photos most.
+In BSE photos, carbide is darker than the surrounding metal in all 12 regions. It contains light carbon atoms, which lowers the average atomic number, and lighter atoms bounce back fewer electrons (Goldstein et al., 2018). But the gray level shifts from specimen to specimen, so one fixed cut-off fails. The starter's two methods lose to guessing the training average (Otsu 15.67 and fixed cut-off 20.06 vs 14.26 points).
 
 The Nital and Vilella regions show the same six spots. So we always test on a whole held-out specimen, and choose every setting on the other two (the training specimens).
 
@@ -24,7 +25,7 @@ The Nital and Vilella regions show the same six spots. So we always test on a wh
 
 *Slow measurement.* We add a second clue: carbide is smooth, while the metal is grainy. For every pixel we rank darkness and smoothness within the photo, mix the two ranks, and split the mix with Otsu. On fast photos the noise makes the carbide look grainy too: smoothness helps in two specimens but fails badly in the third. So the fast answer uses darkness only.
 
-*Two warning lights,* computed from the fast photo alone. **Nudge:** move the cut-off a little (±0.04). If the carbide amount jumps, the split is shaky. The starter's quality gate uses the same ±0.04 idea, mixed with two other inputs. We use it alone, on the blurred photo. **Disagree:** measure the fast photo with and without smoothness, as a warning only. A big difference means one answer is wrong. The two lights catch different failures, so the **worry score** is the larger of the two.
+*Two warning lights,* computed from the fast photo alone. **Nudge:** move the cut-off a little (±0.04). If the carbide amount jumps, the split is shaky. The starter's quality gate uses the same ±0.04 idea, mixed with two other inputs. We use it alone, on the blurred photo. **Disagree:** measure the fast photo with and without smoothness, as a warning only. A big difference means one answer is wrong. The **worry score** is the larger of the two.
 
 *Deciding.* **Worry order:** each specimen buys the slow photo for its 1, 2 or 3 most worrying regions. **Trust rule:** decide one region at a time, and buy the slow photo if nudge > N or disagree > D. N and D are chosen on training, where at most half of the regions may get the slow photo. The held-out specimens have no such limit: there the rule bought 7 of 12 slow photos (2, 1 and 4 of 4).
 
@@ -41,7 +42,7 @@ In the table, errors (in points) are averaged within each held-out specimen, the
 | Trust rule | 7 / 12 | 6.23 | 6.03 | 7.61 | 50% |
 | Ours, always slow | 12 / 12 | 10.40 | 4.52 | – | 17% |
 
-*The warning lights find the big mistakes.* Our two largest fast-photo errors were both ranked most worrying in their specimen. The slow photo cut them from 48.4 to 2.1 points and from 23.7 to 13.0. That is why three slow photos reach 5.29 points. Of the 64 ways to pick one region per specimen, only 2 do better.
+*The warning lights find the big mistakes.* Our two largest fast-photo errors were both ranked most worrying in their specimen. The slow photo cut them from 48.4 to 2.1 points and from 23.7 to 13.0. Of the 64 ways to pick one region per specimen, only 2 do better than ours.
 
 *Deciding one region at a time is harder.* The trust rule beats random on average (6.03 against 7.61), but 8 of the 24 possible random picks do better.
 
