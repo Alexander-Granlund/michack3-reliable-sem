@@ -45,7 +45,7 @@ every image-based method in the starter.
 
 ## 2026-12-15: Team split
 
-Three workers, each owning its own files (details in [TEAM.md](TEAM.md)):
+Three workers, each owning its own files (details were in TEAM.md, removed before submission):
 1. Alexander + Claude Code: measurement code and trust rule (`src/`, `scripts/`, `tests/`).
 2. Teammate + Claude Code (sponsor API credits): plots, figures, results table, all-regions check (`figures/`, `scripts/plots_*.py`).
 3. Teammate + Gemini: physics research, image observations, summary, video script (`notes/`, `report/`).
