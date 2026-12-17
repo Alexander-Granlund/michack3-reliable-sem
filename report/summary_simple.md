@@ -1,7 +1,7 @@
 # Fast first, slow if unsure: knowing when a fast SEM photo is good enough
 
 **Microscopy Hackathon 3, Problem 3.19 ("Know when to stop")** · Alexander Granlund, Bogdan Olsson · Chalmers University of Technology (student team)
-**Code:** https://github.com/Alexander-Granlund/michack3-reliable-sem · **Video:** [YouTube link]
+**Code:** https://github.com/Alexander-Granlund/michack3-reliable-sem · **Video:** https://www.youtube.com/watch?v=jisyZ7J47xI
 
 <!-- Simple version, written step by step with Alexander (Dec 16). Target: about 1,000 words + 1 table + 1 figure = 2 pages.
      Tested layout that fits 2 A4 pages: margins 0.7 inch (1.8 cm), Arial 10 pt, figure 4.2 inches (10.7 cm) wide.
