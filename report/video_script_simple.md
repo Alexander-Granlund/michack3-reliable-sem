@@ -22,7 +22,7 @@ About 310 spoken words, about 2:10 at a calm pace (limit: 3:00). Numbers come fr
 ## Scene 3: How we measure (0:45-1:10) · Alexander
 **On screen:** one photo in 3 small steps: photo → blurred → carbide coloured in. Text: "Fast photo, darkness: 10 points off. Slow photo, darkness + smoothness: 4.5 points off."
 
-> "We use two clues. Darkness: we blur the photo strongly and let the computer pick a cut-off for each photo. On the fast photo, that's 10 points off. Smoothness: carbide is smooth, metal is grainy. On the clean slow photo, both clues together reach 4.5 points. On the noisy fast photo, everything looks grainy."
+> "We use two clues. Darkness: we blur the photo strongly and let the computer pick a cut-off for each photo. On the fast photo, that's 10 points off. Smoothness: carbide is smooth, metal is grainy. On the clean slow photo, both clues together reach 4.5 points. On the noisy fast photo, this clue is less reliable."
 
 ## Scene 4: Knowing when to worry (1:10-1:35) · Alexander
 **On screen:** AsCast_Detail_Nital. Left: starter's answer, label "Starter: 51 points off, risk score 0". Right: two warning lights (nudge green, disagree red). Arrow to the slow photo: "48 → 2 points off".
